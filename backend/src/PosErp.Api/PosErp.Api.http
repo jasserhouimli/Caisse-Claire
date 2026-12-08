@@ -1,0 +1,6 @@
+@PosErp.Api_HostAddress = http://localhost:5140
+
+GET {{PosErp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

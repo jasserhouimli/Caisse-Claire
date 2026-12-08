@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PosErp.Api/PosErp.Api.csproj" />
+    <Project Path="src/PosErp.Domain/PosErp.Domain.csproj" />
+    <Project Path="src/PosErp.Infrastructure/PosErp.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PosErp.Tests/PosErp.Tests.csproj" />
+  </Folder>
+</Solution>
