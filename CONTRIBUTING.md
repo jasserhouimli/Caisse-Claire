@@ -16,13 +16,17 @@ test(ventes): couvrir l'annulation d'une vente (#21)
 - Petits commits fréquents : un commit = une idée.
 - Fusion en **merge commit** (pas de squash), pour garder les commits de chacun.
 
-## Pull requests
+## Cycle d'une tâche
 
-1. Créer une issue, ou en prendre une du board.
-2. Partir de `main` à jour et créer sa branche.
-3. Ouvrir la PR avec `Closes #<numéro>`.
-4. Un autre membre relit et approuve.
-5. Merger, puis supprimer la branche.
+1. S'assigner l'issue et la déplacer en "In progress" sur le board.
+2. Partir de `main` à jour (`git pull`) et créer sa branche : `feat/<numéro>-<sujet>`.
+3. Coder avec de petits commits : `feat(pos): calcul du total (#12)`.
+4. Avant de pousser : `dotnet build`, `dotnet test`, et `npm run build` si le frontend est touché.
+5. Pousser la branche et ouvrir la PR avec `Closes #<numéro>` : ce qui a été fait, comment c'est testé, une capture si c'est un écran.
+6. Attendre la CI verte et la relecture d'un autre membre.
+7. Répondre aux remarques avec de nouveaux commits.
+8. Merger en merge commit et supprimer la branche. L'issue se ferme automatiquement.
+9. Mettre à jour la doc si besoin et passer la carte en "Done".
 
 ## Travailler ensemble
 
