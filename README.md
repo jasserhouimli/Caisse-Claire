@@ -72,4 +72,5 @@ La répartition détaillée et la todo list sont dans [`docs/planning.md`](docs/
 - [Modèle de données](docs/database.md)
 - [User stories](docs/user-stories.md)
 - [Planning et répartition](docs/planning.md)
+- [Aide-mémoire gh](docs/gh.md)
 - [Conventions Git](CONTRIBUTING.md)
