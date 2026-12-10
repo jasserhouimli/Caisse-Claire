@@ -2,25 +2,18 @@ using PosErp.Domain.Common;
 
 namespace PosErp.Domain.Entities;
 
-/// <summary>
-/// Produit vendu à la caisse.
-/// </summary>
 public class Product
 {
     public Guid Id { get; private set; }
 
     public string Sku { get; private set; } = string.Empty;
 
-    /// <summary>Code-barres scanné en caisse. Facultatif : certains produits n'en ont pas.</summary>
     public string? Barcode { get; private set; }
 
     public string Name { get; private set; } = string.Empty;
 
     public decimal Price { get; private set; }
 
-    /// <summary>
-    /// Taux de TVA exprimé en fraction : 0.20 pour 20 %. À confirmer avec la décision HT / TTC (#10).
-    /// </summary>
     public decimal TaxRate { get; private set; }
 
     public Guid CategoryId { get; private set; }
@@ -33,7 +26,6 @@ public class Product
 
     private Product()
     {
-        // Constructeur requis par EF Core.
     }
 
     public Product(string sku, string name, decimal price, decimal taxRate, Guid categoryId, string? barcode = null)

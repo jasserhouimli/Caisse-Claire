@@ -3,9 +3,6 @@ using PosErp.Domain.Enums;
 
 namespace PosErp.Domain.Entities;
 
-/// <summary>
-/// Vente en cours de saisie puis payée. Une vente payée ne se modifie plus.
-/// </summary>
 public class Sale
 {
     private readonly List<SaleLine> _lines = [];
@@ -16,7 +13,6 @@ public class Sale
 
     public SaleStatus Status { get; private set; }
 
-    // Les totaux sont calculés par le domaine (#10), pas par les couches appelantes.
     public decimal Subtotal { get; private set; }
 
     public decimal TaxTotal { get; private set; }
@@ -35,7 +31,6 @@ public class Sale
 
     private Sale()
     {
-        // Constructeur requis par EF Core.
     }
 
     public Sale(Guid cashierId, DateTimeOffset? createdAt = null)
@@ -51,7 +46,6 @@ public class Sale
         CreatedAt = createdAt ?? DateTimeOffset.UtcNow;
     }
 
-    /// <summary>Ajoute une ligne au panier. Refusé dès que la vente n'est plus un brouillon.</summary>
     public SaleLine AddLine(
         Guid productId,
         int quantity,
@@ -67,7 +61,6 @@ public class Sale
         return line;
     }
 
-    /// <summary>Retire une ligne du panier. Refusé dès que la vente n'est plus un brouillon.</summary>
     public void RemoveLine(Guid lineId)
     {
         EnsureDraft();
@@ -78,7 +71,6 @@ public class Sale
         _lines.Remove(line);
     }
 
-    /// <summary>Passe la vente en payée. Une vente vide ne peut pas être payée.</summary>
     public void MarkPaid(DateTimeOffset? paidAt = null)
     {
         EnsureDraft();
@@ -92,10 +84,6 @@ public class Sale
         PaidAt = paidAt ?? DateTimeOffset.UtcNow;
     }
 
-    /// <summary>
-    /// Annule une vente non payée. Une vente payée reste immuable : l'annulation se fera
-    /// par une écriture compensatoire (#14), pas par modification de la vente.
-    /// </summary>
     public void Cancel()
     {
         if (Status == SaleStatus.Paid)
