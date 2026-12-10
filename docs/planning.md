@@ -53,7 +53,7 @@ Dès les premières semaines, chacun doit avoir quelque chose à montrer. On év
 
 ### Adem Elouaer
 
-- [ ] Entités du domaine : Produit, Vente, LigneVente, Paiement, MouvementStock
+- [x] Entités du domaine : Produit, Vente, LigneVente, Paiement, MouvementStock
 - [ ] Calcul des totaux : sous-total, TVA par ligne, remises, avec tests unitaires
 - [ ] Invariants : stock jamais négatif, vente payée immuable
 - [ ] Service d'encaissement : transaction paiement → vente → stock

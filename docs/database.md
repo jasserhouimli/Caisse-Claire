@@ -103,3 +103,13 @@ erDiagram
 - Une vente payée ne se modifie pas. Une annulation crée une écriture compensatoire au lieu de supprimer la vente.
 - `Receipt.Number` est unique et séquentiel.
 - Question encore ouverte : on stocke les prix HT ou TTC ? À trancher avant la première migration.
+
+## Précisions apportées par le domaine (#5)
+
+- **Utilisateur** : il reste géré par ASP.NET Identity (#2). Le domaine ne manipule que des identifiants (`Sale.CashierId`, `StockMovement.UserId`), sans entité `User` ni navigation.
+- **Horodatages** : `DateTimeOffset` en UTC (`CreatedAt`, `PaidAt`, `PrintedAt`).
+- **TVA** : `TaxRate` (produit et ligne de vente) est une **fraction** entre 0 et 1, donc `0.20` pour 20 %. La question HT / TTC reste ouverte et se tranche dans #10.
+- **Mouvement de stock** : `Quantity` est le delta appliqué au stock. Négatif pour `Sale` et `Cancellation`, positif pour `Restock`, non nul dans tous les cas. Un mouvement `Sale` ou `Cancellation` doit référencer une vente.
+- **Enums** : `SaleStatus` (`Draft`, `Paid`, `Cancelled`), `PaymentMethod` (`Cash`, `Card`), `PaymentStatus` (`Pending`, `Accepted`, `Refused`), `StockMovementType` (`Sale`, `Restock`, `Cancellation`, `Adjustment`).
+- **Erreurs métier** : une règle violée lève une `DomainException` dans `PosErp.Domain`. L'API la traduira en 400 dans ses endpoints (#12, #14).
+- **Totaux** : les colonnes `Subtotal`, `TaxTotal`, `DiscountTotal` et `Total` existent sur `Sale` mais restent à 0 tant que le calcul n'est pas fait (#10).
