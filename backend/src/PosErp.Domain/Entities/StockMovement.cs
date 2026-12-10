@@ -3,10 +3,6 @@ using PosErp.Domain.Enums;
 
 namespace PosErp.Domain.Entities;
 
-/// <summary>
-/// Trace d'un mouvement de stock. La quantité est le delta appliqué au stock :
-/// négative pour une sortie, positive pour une entrée.
-/// </summary>
 public class StockMovement
 {
     public Guid Id { get; private set; }
@@ -27,7 +23,6 @@ public class StockMovement
 
     private StockMovement()
     {
-        // Constructeur requis par EF Core.
     }
 
     public StockMovement(

@@ -2,9 +2,6 @@ using PosErp.Domain.Common;
 
 namespace PosErp.Domain.Entities;
 
-/// <summary>
-/// Ligne d'une vente : un produit, une quantité, un prix unitaire figé au moment de la saisie.
-/// </summary>
 public class SaleLine
 {
     public Guid Id { get; private set; }
@@ -17,14 +14,12 @@ public class SaleLine
 
     public decimal UnitPrice { get; private set; }
 
-    /// <summary>Taux de TVA en fraction : 0.20 pour 20 %.</summary>
     public decimal TaxRate { get; private set; }
 
     public decimal LineDiscount { get; private set; }
 
     private SaleLine()
     {
-        // Constructeur requis par EF Core.
     }
 
     internal SaleLine(
