@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using PosErp.Infrastructure.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +8,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException(
+        "Chaîne de connexion 'Default' introuvable : appsettings.Development.json ou variable ConnectionStrings__Default.");
+
+builder.Services.AddDbContext<PosErpDbContext>(options => options.UseNpgsql(connectionString));
 
 var app = builder.Build();
 
