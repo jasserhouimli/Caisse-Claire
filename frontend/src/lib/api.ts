@@ -1,11 +1,4 @@
-/**
- * Client API typé de l'application.
- *
- * - URL de base configurable via `VITE_API_URL` (fallback : API locale).
- * - Injecte automatiquement le JWT stocké dans le navigateur.
- * - Normalise les erreurs réseau et HTTP dans une `ApiError`.
- */
-
+// URL de base : VITE_API_URL si définie, sinon l'API locale.
 const DEFAULT_BASE_URL = 'http://localhost:5140'
 const envBaseUrl = import.meta.env.VITE_API_URL
 
@@ -53,7 +46,6 @@ export interface RequestOptions {
   body?: unknown
   headers?: Record<string, string>
   signal?: AbortSignal
-  /** Ajoute l'en-tête Authorization avec le JWT courant. Défaut : true. */
   auth?: boolean
 }
 
