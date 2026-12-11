@@ -30,7 +30,7 @@ Dès les premières semaines, chacun doit avoir quelque chose à montrer. On év
 
 - [x] Socle : solution .NET, app React, docker-compose, CI, docs
 - [x] Dépôt GitHub et protection de `main`
-- [ ] DbContext et première migration EF Core
+- [x] DbContext et première migration EF Core
 - [ ] Seed : utilisateurs, produits, stock initial
 - [ ] Identity + JWT, rôles Admin / Caissier
 - [ ] API produits : CRUD et recherche par nom / code-barres
