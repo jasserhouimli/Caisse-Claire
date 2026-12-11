@@ -1,19 +1,13 @@
-/**
- * Catalogue de produits.
- *
- * Données de démonstration en attendant l'API produits (#6). La forme reprend
- * l'entité `Product` du domaine pour que le remplacement par un appel API soit
- * transparent.
- */
-
+// Données de démonstration en attendant l'API produits (#6).
+// La forme reprend l'entité Product du domaine pour que le remplacement soit transparent.
 export interface Product {
   id: string
   sku: string
   barcode: string | null
   name: string
-  /** Prix unitaire HT en euros. */
+  // Prix unitaire HT en euros.
   price: number
-  /** Taux de TVA en fraction : 0.20 = 20 %. */
+  // Fraction : 0.20 = 20 %.
   taxRate: number
   stockQuantity: number
   reorderLevel: number
@@ -133,9 +127,6 @@ export const mockProducts: Product[] = [
   },
 ]
 
-/**
- * Recherche par code-barres, SKU ou nom. Retourne au plus `limit` produits actifs.
- */
 export function searchProducts(query: string, limit = 8): Product[] {
   const needle = query.trim().toLowerCase()
   if (!needle) {

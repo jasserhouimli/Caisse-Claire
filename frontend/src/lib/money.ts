@@ -1,10 +1,5 @@
-/**
- * Utilitaires monétaires.
- *
- * Les montants sont manipulés en centimes (entiers) dans le panier pour éviter
- * les erreurs d'arrondi des nombres flottants. On ne reconvertit en euros qu'au
- * moment de l'affichage. Le backend utilise `decimal`, jamais `double`.
- */
+// Montants en centimes (entiers) dans le panier : pas d'erreur d'arrondi flottant,
+// reconverti en euros à l'affichage seulement. Le backend utilise decimal, jamais double.
 
 const currencyFormatter = new Intl.NumberFormat('fr-FR', {
   style: 'currency',

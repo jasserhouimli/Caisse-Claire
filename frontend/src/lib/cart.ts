@@ -1,18 +1,15 @@
 import type { Product } from './catalog'
 import { eurToCents } from './money'
 
-/**
- * Ligne du panier. Les montants sont en centimes pour éviter les erreurs
- * d'arrondi. `discountPercent` est une remise de ligne (0 à 100) ; le backend
- * stockera une remise en montant (`SaleLine.LineDiscount`).
- */
+// Montants en centimes, comme dans money.ts. discountPercent est une remise en
+// pourcentage (0 à 100) : le backend stockera une remise en montant (SaleLine.LineDiscount).
 export interface CartLine {
   productId: string
   sku: string
   barcode: string | null
   name: string
   unitPriceCents: number
-  /** Taux de TVA en fraction : 0.055, 0.20… */
+  // Fraction : 0.055, 0.20…
   taxRate: number
   quantity: number
   discountPercent: number
@@ -55,19 +52,13 @@ export function lineDiscountCents(line: CartLine): number {
   return Math.round((lineSubtotalCents(line) * clampPercent(line.discountPercent)) / 100)
 }
 
-/** Quantité déjà présente au panier pour un produit donné. */
 export function quantityInCart(lines: CartLine[], productId: string): number {
   return lines
     .filter((line) => line.productId === productId)
     .reduce((sum, line) => sum + line.quantity, 0)
 }
 
-/**
- * Calcule les totaux du panier.
- *
- * Modèle retenu (à confirmer avec l'issue #10) : les prix sont HT, la remise
- * s'applique à la base taxable, la TVA est calculée par ligne puis arrondie.
- */
+// Modèle à confirmer avec #10 : prix HT, remise sur la base taxable, TVA par ligne arrondie.
 export function computeTotals(lines: CartLine[]): CartTotals {
   let subtotalCents = 0
   let discountCents = 0
