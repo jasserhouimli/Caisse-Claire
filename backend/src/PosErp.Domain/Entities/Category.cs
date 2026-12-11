@@ -2,9 +2,6 @@ using PosErp.Domain.Common;
 
 namespace PosErp.Domain.Entities;
 
-/// <summary>
-/// Catégorie de produits utilisée pour le catalogue et les rapports.
-/// </summary>
 public class Category
 {
     public Guid Id { get; private set; }
