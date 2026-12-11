@@ -3,11 +3,8 @@ using PosErp.Domain.Entities;
 
 namespace PosErp.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Données de démonstration du catalogue : catégories, produits et stock initial.
-/// Le seed est idempotent : on peut le relancer sans doublon ni écrasement.
-/// Les utilisateurs et les rôles arrivent avec ASP.NET Identity (#2).
-/// </summary>
+// Idempotent : ne crée que ce qui manque, on peut le relancer.
+// Les utilisateurs et les rôles arrivent avec ASP.NET Identity (#2).
 public static class CatalogueSeeder
 {
     public static readonly CategorySeed[] Categories =
@@ -35,7 +32,6 @@ public static class CatalogueSeeder
         new("HYG-PAP-X6", "Papier toilette x6", 3.90m, 0.20m, "Hygiène", "3168930010888", 15),
     ];
 
-    /// <summary>Insère ce qui manque, puis enregistre une seule fois.</summary>
     public static async Task SeedAsync(PosErpDbContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);

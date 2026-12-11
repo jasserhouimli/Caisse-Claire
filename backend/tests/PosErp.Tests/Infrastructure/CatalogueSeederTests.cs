@@ -3,10 +3,6 @@ using PosErp.Infrastructure.Data.Seed;
 
 namespace PosErp.Tests.Infrastructure;
 
-/// <summary>
-/// Les données du seed passent par les constructeurs du domaine :
-/// si le seed change, ces tests disent ce qui est devenu invalide.
-/// </summary>
 public sealed class CatalogueSeederTests
 {
     [Fact]
