@@ -48,6 +48,8 @@ npm run dev
 
 La commande `dotnet ef` demande l'outil une fois : `dotnet tool install --global dotnet-ef`.
 
+Au premier démarrage en développement, le catalogue de démonstration (catégories, produits, stock initial) est inséré automatiquement, après la migration. Le seed est idempotent : relancer l'API n'ajoute rien.
+
 La chaîne de connexion de dev est dans `backend/src/PosErp.Api/appsettings.Development.json`. Pour changer les identifiants Postgres, copie `.env.example` en `.env`.
 
 ## Organisation du dépôt
