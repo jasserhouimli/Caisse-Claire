@@ -104,6 +104,38 @@ erDiagram
 - `Receipt.Number` est unique et séquentiel.
 - Question encore ouverte : on stocke les prix HT ou TTC ? À trancher avant la première migration.
 
+## Migration initiale (#1)
+
+La première migration (`InitialCreate`, dans `PosErp.Infrastructure/Data/Migrations`) crée
+les tables suivantes. Les noms sont en snake_case, une table par entité du domaine :
+
+| Table | Remarques |
+|---|---|
+| `categories` | `name` unique |
+| `products` | `sku` unique, `barcode` unique partiel (`NULL` accepté), FK `category_id` en `RESTRICT` |
+| `stocks` | clé primaire `product_id` (= FK produit, `CASCADE`), contrainte `ck_stocks_quantity_non_negative` |
+| `sales` | FK `cashier_id` sans contrainte : les utilisateurs viennent d'ASP.NET Identity (#2) |
+| `sale_lines` | FK `sale_id` en `CASCADE`, FK `product_id` en `RESTRICT` |
+| `payments` | FK `sale_id` en `CASCADE` |
+| `stock_movements` | FK `product_id` et `sale_id` en `RESTRICT` : l'historique reste intact |
+
+Choix pris pour cette migration :
+
+- **Identifiants** : `uuid`, générés par le domaine (`Guid.NewGuid()`), `ValueGeneratedNever` côté EF.
+- **Enums** : stockés en `character varying(30)` avec le nom de la valeur (`Draft`, `Cash`…),
+  lisible en SQL et conforme au schéma ci-dessus.
+- **Montants** : `numeric(18,2)`. `TaxRate` est une fraction : `numeric(9,6)` pour garder
+  des taux fins (0.0555 = 5,55 %).
+- **Horodatages** : `timestamp with time zone` (`DateTimeOffset` UTC).
+- **Index** : uniques sur `sku`, `barcode`, `categories.name` ; `sales(created_at)`,
+  `sales(status)`, `stock_movements(product_id, created_at)` et les index de clés étrangères.
+- **Suppressions** : `RESTRICT` dès que l'historique compte (vente, produit, catégorie),
+  `CASCADE` pour les objets dépendants d'un seul parent (stock du produit, lignes et paiements
+  de la vente).
+
+Le schéma est vérifié par les tests du modèle (`PosErp.Tests/Infrastructure`), qui construisent
+le modèle EF sans base de données.
+
 ## Précisions apportées par le domaine (#5)
 
 - **Utilisateur** : il reste géré par ASP.NET Identity (#2). Le domaine ne manipule que des identifiants (`Sale.CashierId`, `StockMovement.UserId`), sans entité `User` ni navigation.

@@ -32,15 +32,21 @@ Il faut .NET 10, Node 24+ et Docker.
 # 1. Base de données
 docker compose up -d
 
-# 2. API -> http://localhost:5140
+# 2. Schéma de la base (migrations EF Core)
+cd backend
+dotnet ef database update --project src/PosErp.Infrastructure --startup-project src/PosErp.Api
+
+# 3. API -> http://localhost:5140
 cd backend
 dotnet run --project src/PosErp.Api
 
-# 3. Frontend -> http://localhost:5173
+# 4. Frontend -> http://localhost:5173
 cd frontend
 npm install
 npm run dev
 ```
+
+La commande `dotnet ef` demande l'outil une fois : `dotnet tool install --global dotnet-ef`.
 
 La chaîne de connexion de dev est dans `backend/src/PosErp.Api/appsettings.Development.json`. Pour changer les identifiants Postgres, copie `.env.example` en `.env`.
 
