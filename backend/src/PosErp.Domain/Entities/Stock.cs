@@ -2,16 +2,12 @@ using PosErp.Domain.Common;
 
 namespace PosErp.Domain.Entities;
 
-/// <summary>
-/// Stock disponible d'un produit. Il ne peut jamais devenir négatif.
-/// </summary>
 public class Stock
 {
     public Guid ProductId { get; private set; }
 
     public int Quantity { get; private set; }
 
-    /// <summary>Seuil sous lequel le produit doit être réapprovisionné.</summary>
     public int ReorderLevel { get; private set; }
 
     public bool IsBelowReorderLevel => Quantity <= ReorderLevel;
@@ -43,7 +39,6 @@ public class Stock
         ReorderLevel = reorderLevel;
     }
 
-    /// <summary>Entrée de stock (réapprovisionnement, retour).</summary>
     public void Increase(int quantity)
     {
         if (quantity <= 0)
@@ -54,7 +49,6 @@ public class Stock
         Quantity += quantity;
     }
 
-    /// <summary>Sortie de stock (vente). Refusée si la quantité demandée dépasse le disponible.</summary>
     public void Decrease(int quantity)
     {
         if (quantity <= 0)

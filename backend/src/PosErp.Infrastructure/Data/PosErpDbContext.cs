@@ -3,10 +3,6 @@ using PosErp.Domain.Entities;
 
 namespace PosErp.Infrastructure.Data;
 
-/// <summary>
-/// Accès aux données de l'application. Le domaine ne connaît pas EF Core :
-/// les configurations vivent dans <see cref="Configurations"/>.
-/// </summary>
 public class PosErpDbContext : DbContext
 {
     public PosErpDbContext(DbContextOptions<PosErpDbContext> options)

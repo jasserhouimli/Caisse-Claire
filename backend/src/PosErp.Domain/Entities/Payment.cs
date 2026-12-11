@@ -3,9 +3,6 @@ using PosErp.Domain.Enums;
 
 namespace PosErp.Domain.Entities;
 
-/// <summary>
-/// Paiement d'une vente. Le montant suit le cycle en attente -> accepté ou refusé.
-/// </summary>
 public class Payment
 {
     public Guid Id { get; private set; }
@@ -18,7 +15,6 @@ public class Payment
 
     public PaymentStatus Status { get; private set; }
 
-    /// <summary>Référence externe (numéro de transaction carte, note...).</summary>
     public string? Reference { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -61,7 +57,6 @@ public class Payment
         CreatedAt = createdAt ?? DateTimeOffset.UtcNow;
     }
 
-    /// <summary>Accepte le paiement. Seul un paiement en attente peut être accepté.</summary>
     public void Accept(string? reference = null)
     {
         EnsurePending();
@@ -74,7 +69,6 @@ public class Payment
         }
     }
 
-    /// <summary>Refuse le paiement. Seul un paiement en attente peut être refusé.</summary>
     public void Refuse(string? reason = null)
     {
         EnsurePending();

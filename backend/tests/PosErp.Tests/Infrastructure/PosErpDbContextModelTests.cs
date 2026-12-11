@@ -6,10 +6,6 @@ using PosErp.Infrastructure.Data;
 
 namespace PosErp.Tests.Infrastructure;
 
-/// <summary>
-/// Vérifie le mappage EF Core sans base de données : le modèle se construit
-/// et reflète le schéma décrit dans docs/database.md.
-/// </summary>
 public sealed class PosErpDbContextModelTests
 {
     [Fact]
