@@ -102,7 +102,7 @@ erDiagram
 - `Stock.Quantity` ne passe jamais en négatif : contrainte SQL + règle métier.
 - Une vente payée ne se modifie pas. Une annulation crée une écriture compensatoire au lieu de supprimer la vente.
 - `Receipt.Number` est unique et séquentiel.
-- Question encore ouverte : on stocke les prix HT ou TTC ? À trancher avant la première migration.
+- Les prix sont stockés **HT** : la TVA est calculée par ligne puis ajoutée au total (voir #10 ci-dessous).
 
 ## Migration initiale (#1)
 
@@ -140,8 +140,32 @@ le modèle EF sans base de données.
 
 - **Utilisateur** : il reste géré par ASP.NET Identity (#2). Le domaine ne manipule que des identifiants (`Sale.CashierId`, `StockMovement.UserId`), sans entité `User` ni navigation.
 - **Horodatages** : `DateTimeOffset` en UTC (`CreatedAt`, `PaidAt`, `PrintedAt`).
-- **TVA** : `TaxRate` (produit et ligne de vente) est une **fraction** entre 0 et 1, donc `0.20` pour 20 %. La question HT / TTC reste ouverte et se tranche dans #10.
+- **TVA** : `TaxRate` (produit et ligne de vente) est une **fraction** entre 0 et 1, donc `0.20` pour 20 %. Les prix sont stockés HT et la TVA s'ajoute au calcul des totaux (#10).
 - **Mouvement de stock** : `Quantity` est le delta appliqué au stock. Négatif pour `Sale` et `Cancellation`, positif pour `Restock`, non nul dans tous les cas. Un mouvement `Sale` ou `Cancellation` doit référencer une vente.
 - **Enums** : `SaleStatus` (`Draft`, `Paid`, `Cancelled`), `PaymentMethod` (`Cash`, `Card`), `PaymentStatus` (`Pending`, `Accepted`, `Refused`), `StockMovementType` (`Sale`, `Restock`, `Cancellation`, `Adjustment`).
 - **Erreurs métier** : une règle violée lève une `DomainException` dans `PosErp.Domain`. L'API la traduira en 400 dans ses endpoints (#12, #14).
-- **Totaux** : les colonnes `Subtotal`, `TaxTotal`, `DiscountTotal` et `Total` existent sur `Sale` mais restent à 0 tant que le calcul n'est pas fait (#10).
+- **Totaux** : les colonnes `Subtotal`, `TaxTotal`, `DiscountTotal` et `Total` sont calculées par le domaine à chaque ajout ou suppression de ligne (#10).
+
+## Calcul des totaux (#10)
+
+Décision : les prix sont stockés **HT** (`Product.Price`, `SaleLine.UnitPrice`, `SaleLine.LineDiscount`).
+La TVA s'ajoute au moment du calcul.
+
+Pour chaque ligne :
+
+- sous-total HT = quantité × prix unitaire, arrondi au centime ;
+- base taxable = sous-total HT − remise de ligne ;
+- TVA de ligne = base taxable × `TaxRate`, arrondie au centime avec `MidpointRounding.AwayFromZero`
+  (un demi-centime est arrondi vers le haut : `0.005` → `0.01`) ;
+- total de ligne TTC = base taxable + TVA de ligne.
+
+Pour la vente :
+
+- `Subtotal` = somme des sous-totaux HT des lignes ;
+- `DiscountTotal` = somme des remises de ligne ;
+- `TaxTotal` = somme des TVA arrondies par ligne, jamais une TVA calculée sur le total ;
+- `Total` = `Subtotal` − `DiscountTotal` + `TaxTotal`.
+
+Une vente vide a tous ses totaux à 0. Les remises sont saisies par ligne ; il n'y a pas de remise globale
+distincte, `DiscountTotal` en est le cumul. Les totaux sont recalculés par le domaine à chaque ajout ou
+suppression de ligne.
