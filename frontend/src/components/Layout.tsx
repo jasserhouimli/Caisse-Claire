@@ -10,7 +10,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { to: '/', label: 'Caisse', end: true, enabled: true },
-  { to: '/produits', label: 'Produits', enabled: false },
+  { to: '/produits', label: 'Produits', enabled: true },
   { to: '/ventes', label: 'Ventes', enabled: false },
   { to: '/rapports', label: 'Rapports', enabled: false },
 ]
