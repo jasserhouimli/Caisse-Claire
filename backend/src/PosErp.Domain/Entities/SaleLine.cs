@@ -20,6 +20,13 @@ public class SaleLine
 
     public decimal LineDiscount { get; private set; }
 
+    public decimal Subtotal => decimal.Round(Quantity * UnitPrice, 2, MidpointRounding.AwayFromZero);
+
+    // TVA arrondie au centime par ligne, les demi-centimes vers le haut.
+    public decimal TaxAmount => decimal.Round((Subtotal - LineDiscount) * TaxRate, 2, MidpointRounding.AwayFromZero);
+
+    public decimal Total => Subtotal - LineDiscount + TaxAmount;
+
     private SaleLine()
     {
         // Constructeur requis par EF Core.
