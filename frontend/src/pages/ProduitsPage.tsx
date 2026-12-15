@@ -41,10 +41,34 @@ export function ProduitsPage() {
   const [restocking, setRestocking] = useState<Product | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
 
-  const lowStockCount = useMemo(
-    () => products.filter(isLowStock).length,
-    [products],
-  )
+  const stats = useMemo(() => {
+    const activeCount = products.filter((product) => product.isActive).length
+    const outCount = products.filter((product) => product.stockQuantity === 0).length
+    const lowCount = products.filter(
+      (product) => product.stockQuantity > 0 && isLowStock(product),
+    ).length
+    const stockValueCents = products
+      .filter((product) => product.isActive)
+      .reduce(
+        (sum, product) => sum + eurToCents(product.price) * product.stockQuantity,
+        0,
+      )
+    const categoryCounts = new Map<Category, number>()
+    for (const product of products) {
+      categoryCounts.set(
+        product.category,
+        (categoryCounts.get(product.category) ?? 0) + 1,
+      )
+    }
+    return {
+      activeCount,
+      outCount,
+      lowCount,
+      reorderCount: lowCount + outCount,
+      stockValueCents,
+      categoryCounts,
+    }
+  }, [products])
 
   const visibleProducts = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -88,10 +112,7 @@ export function ProduitsPage() {
       )
       setFeedback(`« ${input.name} » mis à jour.`)
     } else {
-      setProducts((prev) => [
-        ...prev,
-        { ...input, id: crypto.randomUUID() },
-      ])
+      setProducts((prev) => [...prev, { ...input, id: crypto.randomUUID() }])
       setFeedback(`« ${input.name} » ajouté au catalogue.`)
     }
 
@@ -117,10 +138,11 @@ export function ProduitsPage() {
     <div className="produits">
       <header className="produits__header">
         <div>
+          <p className="produits__eyebrow">Catalogue</p>
           <h1 className="page__title">Produits et stock</h1>
           <p className="page__subtitle">
-            Catalogue, seuils d'alerte et réapprovisionnement. Écran admin —
-            les rôles arrivent avec l'issue #2.
+            Suivez les quantités, les seuils d'alerte et le réapprovisionnement.
+            Écran admin — les rôles arrivent avec l'issue #2.
           </p>
         </div>
         <button
@@ -128,7 +150,7 @@ export function ProduitsPage() {
           className="produits__btn produits__btn--primary"
           onClick={openCreate}
         >
-          Nouveau produit
+          <span aria-hidden="true">+</span> Nouveau produit
         </button>
       </header>
 
@@ -146,17 +168,44 @@ export function ProduitsPage() {
         </div>
       )}
 
-      {lowStockCount > 0 && (
-        <div className="produits__alert">
+      <section className="produits__stats" aria-label="Synthèse du stock">
+        <article className="stat-card">
+          <span className="stat-card__label">Produits actifs</span>
+          <strong className="stat-card__value">{stats.activeCount}</strong>
+          <span className="stat-card__hint">
+            sur {products.length} au catalogue
+          </span>
+        </article>
+        <article className="stat-card">
+          <span className="stat-card__label">Valeur du stock (HT)</span>
+          <strong className="stat-card__value">
+            {formatCents(stats.stockValueCents)}
+          </strong>
+          <span className="stat-card__hint">prix de vente × quantité</span>
+        </article>
+        <article className="stat-card stat-card--warning">
+          <span className="stat-card__label">Stock bas</span>
+          <strong className="stat-card__value">{stats.lowCount}</strong>
+          <span className="stat-card__hint">seuil de réappro atteint</span>
+        </article>
+        <article className="stat-card stat-card--danger">
+          <span className="stat-card__label">Ruptures</span>
+          <strong className="stat-card__value">{stats.outCount}</strong>
+          <span className="stat-card__hint">quantité à zéro</span>
+        </article>
+      </section>
+
+      {stats.reorderCount > 0 && (
+        <div className="produits__alert" role="status">
           <span>
-            <strong>{lowStockCount}</strong>{' '}
-            {lowStockCount > 1
-              ? 'produits sont sous le seuil de réapprovisionnement.'
-              : 'produit est sous le seuil de réapprovisionnement.'}
+            <strong>{stats.reorderCount}</strong>{' '}
+            {stats.reorderCount > 1
+              ? 'produits sont à réapprovisionner.'
+              : 'produit est à réapprovisionner.'}
           </span>
           <button
             type="button"
-            className="produits__btn produits__btn--ghost"
+            className="produits__btn produits__btn--ghost produits__btn--small"
             onClick={() => setLowOnly((value) => !value)}
           >
             {lowOnly ? 'Voir tout le catalogue' : 'Voir les produits concernés'}
@@ -164,136 +213,234 @@ export function ProduitsPage() {
         </div>
       )}
 
-      <div className="produits__filters">
-        <label className="produits__field">
-          <span>Recherche</span>
-          <input
-            className="produits__input"
-            type="search"
-            placeholder="Nom, SKU ou code-barres…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
+      <section className="produits__panel" aria-label="Liste des produits">
+        <div className="produits__toolbar">
+          <div className="produits__search">
+            <svg
+              className="produits__search-icon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle
+                cx="11"
+                cy="11"
+                r="7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <path
+                d="M20 20l-3.5-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              className="produits__input produits__input--search"
+              type="search"
+              placeholder="Rechercher par nom, SKU ou code-barres…"
+              aria-label="Rechercher un produit"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {query !== '' && (
+              <button
+                type="button"
+                className="produits__search-clear"
+                onClick={() => setQuery('')}
+                aria-label="Effacer la recherche"
+              >
+                ✕
+              </button>
+            )}
+          </div>
 
-        <label className="produits__field">
-          <span>Catégorie</span>
-          <select
-            className="produits__input"
-            value={category}
-            onChange={(event) =>
-              setCategory(event.target.value as 'all' | Category)
-            }
+          <button
+            type="button"
+            className={[
+              'produits__toggle',
+              lowOnly ? 'produits__toggle--active' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-pressed={lowOnly}
+            onClick={() => setLowOnly((value) => !value)}
           >
-            <option value="all">Toutes</option>
-            {CATEGORIES.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="produits__check">
-          <input
-            type="checkbox"
-            checked={lowOnly}
-            onChange={(event) => setLowOnly(event.target.checked)}
-          />
-          Stock bas uniquement
-        </label>
-      </div>
-
-      {visibleProducts.length === 0 ? (
-        <p className="produits__empty">
-          Aucun produit ne correspond à ces filtres.
-        </p>
-      ) : (
-        <div className="produits__table-wrap">
-          <table className="produits__table">
-            <thead>
-              <tr>
-                <th scope="col">Produit</th>
-                <th scope="col">Catégorie</th>
-                <th scope="col" className="produits__num">
-                  Prix HT
-                </th>
-                <th scope="col">TVA</th>
-                <th scope="col">Stock</th>
-                <th scope="col">
-                  <span className="produits__sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleProducts.map((product) => {
-                const low = isLowStock(product)
-                const out = product.stockQuantity === 0
-
-                return (
-                  <tr
-                    key={product.id}
-                    className={product.isActive ? undefined : 'produits__row--inactive'}
-                  >
-                    <td>
-                      <span className="produits__name">{product.name}</span>
-                      <span className="produits__meta">
-                        {product.sku}
-                        {product.barcode ? ` · ${product.barcode}` : ''}
-                        {product.isActive ? '' : ' · inactif'}
-                      </span>
-                    </td>
-                    <td>{product.category}</td>
-                    <td className="produits__num">
-                      {formatCents(eurToCents(product.price))}
-                    </td>
-                    <td>{formatTaxRate(product.taxRate)}</td>
-                    <td>
-                      <span
-                        className={[
-                          'produits__stock',
-                          out
-                            ? 'produits__stock--out'
-                            : low
-                              ? 'produits__stock--low'
-                              : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                      >
-                        {product.stockQuantity}
-                      </span>
-                      {low && (
-                        <span className="produits__stock-note">
-                          {out ? 'Rupture' : 'Bas'}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      <div className="produits__actions">
-                        <button
-                          type="button"
-                          className="produits__action"
-                          onClick={() => setRestocking(product)}
-                        >
-                          Réapprovisionner
-                        </button>
-                        <button
-                          type="button"
-                          className="produits__action"
-                          onClick={() => openEdit(product)}
-                        >
-                          Modifier
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+            <span className="produits__toggle-dot" aria-hidden="true" />
+            Stock bas uniquement
+          </button>
         </div>
-      )}
+
+        <div
+          className="produits__chips"
+          role="group"
+          aria-label="Filtrer par catégorie"
+        >
+          <button
+            type="button"
+            className={[
+              'produits__chip',
+              category === 'all' ? 'produits__chip--active' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-pressed={category === 'all'}
+            onClick={() => setCategory('all')}
+          >
+            Toutes
+            <span className="produits__chip-count">{products.length}</span>
+          </button>
+          {CATEGORIES.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={[
+                'produits__chip',
+                category === name ? 'produits__chip--active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
+            >
+              {name}
+              <span className="produits__chip-count">
+                {stats.categoryCounts.get(name) ?? 0}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {visibleProducts.length === 0 ? (
+          <div className="produits__empty">
+            <p>Aucun produit ne correspond à ces filtres.</p>
+            <button
+              type="button"
+              className="produits__btn produits__btn--ghost produits__btn--small"
+              onClick={() => {
+                setQuery('')
+                setCategory('all')
+                setLowOnly(false)
+              }}
+            >
+              Réinitialiser les filtres
+            </button>
+          </div>
+        ) : (
+          <div className="produits__table-wrap">
+            <table className="produits__table">
+              <thead>
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col">Catégorie</th>
+                  <th scope="col" className="produits__num">
+                    Prix HT
+                  </th>
+                  <th scope="col">TVA</th>
+                  <th scope="col">Stock</th>
+                  <th scope="col">
+                    <span className="produits__sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleProducts.map((product) => {
+                  const low = isLowStock(product)
+                  const out = product.stockQuantity === 0
+
+                  return (
+                    <tr
+                      key={product.id}
+                      className={
+                        product.isActive
+                          ? undefined
+                          : 'produits__row--inactive'
+                      }
+                    >
+                      <td>
+                        <div className="produits__product">
+                          <span
+                            className="produits__avatar"
+                            aria-hidden="true"
+                          >
+                            {product.name.slice(0, 1).toUpperCase()}
+                          </span>
+                          <div>
+                            <span className="produits__name">
+                              {product.name}
+                            </span>
+                            <span className="produits__meta">
+                              {product.sku}
+                              {product.barcode ? ` · ${product.barcode}` : ''}
+                              {product.isActive ? '' : ' · inactif'}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="produits__category">
+                          {product.category}
+                        </span>
+                      </td>
+                      <td className="produits__num">
+                        {formatCents(eurToCents(product.price))}
+                      </td>
+                      <td className="produits__muted">
+                        {formatTaxRate(product.taxRate)}
+                      </td>
+                      <td>
+                        <div className="produits__stock-cell">
+                          <span
+                            className={[
+                              'produits__stock',
+                              out
+                                ? 'produits__stock--out'
+                                : low
+                                  ? 'produits__stock--low'
+                                  : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
+                          >
+                            {product.stockQuantity}
+                          </span>
+                          <span className="produits__stock-note">
+                            {out
+                              ? 'Rupture'
+                              : low
+                                ? 'Bas'
+                                : `seuil ${product.reorderLevel}`}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="produits__actions">
+                          <button
+                            type="button"
+                            className="produits__action"
+                            onClick={() => setRestocking(product)}
+                          >
+                            Réapprovisionner
+                          </button>
+                          <button
+                            type="button"
+                            className="produits__action"
+                            onClick={() => openEdit(product)}
+                          >
+                            Modifier
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <p className="produits__note">
         Données locales alignées sur le seed backend, en attendant l'API
@@ -427,12 +574,24 @@ function ProductForm({ product, products, onSubmit, onCancel }: ProductFormProps
   }
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="product-form-title">
+    <div
+      className="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-form-title"
+    >
       <form className="modal__panel" onSubmit={handleSubmit}>
         <header className="modal__header">
-          <h2 id="product-form-title" className="modal__title">
-            {product ? 'Modifier le produit' : 'Nouveau produit'}
-          </h2>
+          <div>
+            <h2 id="product-form-title" className="modal__title">
+              {product ? 'Modifier le produit' : 'Nouveau produit'}
+            </h2>
+            <p className="modal__subtitle">
+              {product
+                ? 'Le stock se modifie via le réapprovisionnement.'
+                : 'Le produit sera ajouté au catalogue local.'}
+            </p>
+          </div>
           <button
             type="button"
             className="modal__close"
@@ -539,11 +698,6 @@ function ProductForm({ product, products, onSubmit, onCancel }: ProductFormProps
               aria-invalid={Boolean(errors.stockQuantity)}
               onChange={(event) => setStockQuantity(event.target.value)}
             />
-            {product && (
-              <span className="produits__hint">
-                Passez par « Réapprovisionner » pour modifier le stock.
-              </span>
-            )}
             {errors.stockQuantity && (
               <span className="field__error">{errors.stockQuantity}</span>
             )}
@@ -626,12 +780,23 @@ function RestockDialog({ product, onSubmit, onCancel }: RestockDialogProps) {
   }
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="restock-title">
-      <form className="modal__panel modal__panel--compact" onSubmit={handleSubmit}>
+    <div
+      className="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="restock-title"
+    >
+      <form
+        className="modal__panel modal__panel--compact"
+        onSubmit={handleSubmit}
+      >
         <header className="modal__header">
-          <h2 id="restock-title" className="modal__title">
-            Réapprovisionner
-          </h2>
+          <div>
+            <h2 id="restock-title" className="modal__title">
+              Réapprovisionner
+            </h2>
+            <p className="modal__subtitle">{product.name}</p>
+          </div>
           <button
             type="button"
             className="modal__close"
@@ -642,9 +807,17 @@ function RestockDialog({ product, onSubmit, onCancel }: RestockDialogProps) {
           </button>
         </header>
 
-        <p className="produits__hint">
-          {product.name} — stock actuel : {product.stockQuantity}
-        </p>
+        <div className="restock-summary">
+          <span>Stock actuel</span>
+          <strong>{product.stockQuantity}</strong>
+          <span className="restock-summary__arrow" aria-hidden="true">
+            →
+          </span>
+          <span>Nouveau stock</span>
+          <strong>
+            {product.stockQuantity + (Number.isInteger(Number(quantity)) ? Math.max(0, Number(quantity)) : 0)}
+          </strong>
+        </div>
 
         <label className="produits__field">
           <span>Quantité à ajouter</span>
