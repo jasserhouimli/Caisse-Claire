@@ -145,3 +145,19 @@ le modèle EF sans base de données.
 - **Enums** : `SaleStatus` (`Draft`, `Paid`, `Cancelled`), `PaymentMethod` (`Cash`, `Card`), `PaymentStatus` (`Pending`, `Accepted`, `Refused`), `StockMovementType` (`Sale`, `Restock`, `Cancellation`, `Adjustment`).
 - **Erreurs métier** : une règle violée lève une `DomainException` dans `PosErp.Domain`. L'API la traduira en 400 dans ses endpoints (#12, #14).
 - **Totaux** : les colonnes `Subtotal`, `TaxTotal`, `DiscountTotal` et `Total` existent sur `Sale` mais restent à 0 tant que le calcul n'est pas fait (#10).
+
+## Identity (#2)
+
+ASP.NET Identity est branché sur `PosErpDbContext` (`IdentityDbContext<AppUser, AppRole, Guid>`).
+Le bloc `USER` du diagramme correspond à la table `users` : le mot de passe y est haché par Identity.
+
+| Table | Remarques |
+|---|---|
+| `users` | `id` en `uuid`, index unique `UserNameIndex` sur `normalized_user_name` et index `EmailIndex` sur `normalized_email` |
+| `roles` | `RoleNameIndex` unique sur `normalized_name` |
+| `user_roles` | clé primaire composite (`user_id`, `role_id`), `CASCADE` des deux côtés |
+| `user_claims`, `role_claims`, `user_logins`, `user_tokens` | tables d'Identity, encore inutilisées |
+
+- **Rôles** : `Admin` et `Caissier` (`PosErp.Domain/Identity/RoleNames`). Aucun compte n'est seedé : les utilisateurs et leurs rôles viendront d'une issue dédiée.
+- **Jeton** : `POST /api/auth/login` vérifie le mot de passe (`UserManager.CheckPasswordAsync`) et renvoie un JWT HS256 signé avec `Jwt__Key` (60 minutes par défaut, émetteur et audience dans `appsettings.json`). Les rôles partent en claims `ClaimTypes.Role`.
+- **Clés** : contrairement aux entités du domaine, l'`id` d'un utilisateur ou d'un rôle est généré par EF à l'insertion.
