@@ -1,6 +1,10 @@
 @PosErp.Api_HostAddress = http://localhost:5140
 
-GET {{PosErp.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Connexion : renvoie un JWT à mettre dans Authorization: Bearer
+POST {{PosErp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
 
-###
+{
+  "email": "caissier@poserp.test",
+  "password": "mot-de-passe-de-test"
+}
