@@ -59,6 +59,7 @@ public class Sale
 
         var line = new SaleLine(Id, productId, quantity, unitPrice, taxRate, lineDiscount);
         _lines.Add(line);
+        RecalculateTotals();
 
         return line;
     }
@@ -71,6 +72,7 @@ public class Sale
             ?? throw new DomainException("Ligne de vente introuvable dans ce panier.");
 
         _lines.Remove(line);
+        RecalculateTotals();
     }
 
     public void MarkPaid(DateTimeOffset? paidAt = null)
@@ -108,5 +110,13 @@ public class Sale
         {
             throw new DomainException($"Une vente en statut {Status} ne peut plus être modifiée.");
         }
+    }
+
+    private void RecalculateTotals()
+    {
+        Subtotal = _lines.Sum(l => l.Subtotal);
+        DiscountTotal = _lines.Sum(l => l.LineDiscount);
+        TaxTotal = _lines.Sum(l => l.TaxAmount);
+        Total = Subtotal - DiscountTotal + TaxTotal;
     }
 }
