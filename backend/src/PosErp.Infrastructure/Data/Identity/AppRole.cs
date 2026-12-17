@@ -1,0 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+
+namespace PosErp.Infrastructure.Data.Identity;
+
+public sealed class AppRole : IdentityRole<Guid>;

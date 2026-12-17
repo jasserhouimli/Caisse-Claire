@@ -29,18 +29,21 @@ Le parcours de vente est décrit dans [`docs/diagrams/bpmn-pos.svg`](docs/diagra
 Il faut .NET 10, Node 24+ et Docker.
 
 ```powershell
-# 1. Base de données
+# 1. Configuration locale (copie puis renseigne Jwt__Key)
+Copy-Item .env.example .env
+
+# 2. Base de données
 docker compose up -d
 
-# 2. Schéma de la base (migrations EF Core)
+# 3. Schéma de la base (migrations EF Core)
 cd backend
 dotnet ef database update --project src/PosErp.Infrastructure --startup-project src/PosErp.Api
 
-# 3. API -> http://localhost:5140
+# 4. API -> http://localhost:5140
 cd backend
 dotnet run --project src/PosErp.Api
 
-# 4. Frontend -> http://localhost:5173
+# 5. Frontend -> http://localhost:5173
 cd frontend
 npm install
 npm run dev
@@ -50,7 +53,11 @@ La commande `dotnet ef` demande l'outil une fois : `dotnet tool install --global
 
 Au premier démarrage en développement, le catalogue de démonstration (catégories, produits, stock initial) est inséré automatiquement, après la migration. Le seed est idempotent : relancer l'API n'ajoute rien.
 
-La chaîne de connexion de dev est dans `backend/src/PosErp.Api/appsettings.Development.json`. Pour changer les identifiants Postgres, copie `.env.example` en `.env`.
+La chaîne de connexion de dev est dans `backend/src/PosErp.Api/appsettings.Development.json`. L'API lit aussi le fichier `.env` à la racine (copie de `.env.example`) : identifiants Postgres pour Docker et clé de signature `Jwt__Key`. Sans `Jwt__Key`, l'API refuse de démarrer ; génère la valeur avec `[guid]::NewGuid()`.
+
+L'authentification passe par `POST /api/auth/login` (email et mot de passe) et renvoie un JWT à envoyer en `Authorization: Bearer`. Les rôles `Admin` et `Caissier` sont portés par le jeton.
+
+Les tests d'intégration créent et migrent une base `poserp_test` sur le même serveur Postgres ; `POSERP_TEST_CONNECTION_STRING` permet de viser un autre serveur.
 
 ## Organisation du dépôt
 
