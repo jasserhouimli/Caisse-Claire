@@ -6,6 +6,10 @@
   --color-text-muted: #6b6375;
   --color-accent: #aa3bff;
   --color-accent-soft: rgba(170, 59, 255, 0.1);
+  --color-danger: #dc2626;
+  --color-danger-soft: rgba(220, 38, 38, 0.12);
+  --color-warning: #b45309;
+  --color-warning-soft: rgba(217, 119, 6, 0.15);
   --radius: 10px;
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
@@ -29,6 +33,10 @@
     --color-text-muted: #9ca3af;
     --color-accent: #c084fc;
     --color-accent-soft: rgba(192, 132, 252, 0.15);
+    --color-danger: #f87171;
+    --color-danger-soft: rgba(248, 113, 113, 0.15);
+    --color-warning: #fbbf24;
+    --color-warning-soft: rgba(251, 191, 36, 0.15);
   }
 }
 
