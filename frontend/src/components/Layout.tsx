@@ -1,4 +1,7 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { clearSession, getStoredUser } from '../lib/auth'
+import type { AuthUser } from '../lib/auth'
 import './Layout.css'
 
 interface NavItem {
@@ -16,6 +19,15 @@ const navItems: NavItem[] = [
 ]
 
 export function Layout() {
+  const navigate = useNavigate()
+  const [user, setUser] = useState<AuthUser | null>(() => getStoredUser())
+
+  function handleLogout() {
+    clearSession()
+    setUser(null)
+    navigate('/login')
+  }
+
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
@@ -53,6 +65,32 @@ export function Layout() {
             ),
           )}
         </nav>
+
+        <div className="app-user">
+          {user ? (
+            <>
+              <div className="app-user__info">
+                <span className="app-user__email">{user.email}</span>
+                {user.roles.length > 0 && (
+                  <span className="app-user__role">
+                    {user.roles.join(', ')}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="app-user__action"
+                onClick={handleLogout}
+              >
+                Se déconnecter
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login" className="app-user__action">
+              Se connecter
+            </NavLink>
+          )}
+        </div>
       </aside>
 
       <main className="app-content">
