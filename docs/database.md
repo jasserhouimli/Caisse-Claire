@@ -183,6 +183,6 @@ Le bloc `USER` du diagramme correspond à la table `users` : le mot de passe y e
 | `user_claims`, `role_claims`, `user_logins`, `user_tokens` | tables d'Identity, encore inutilisées |
 
 - **Rôles** : `Admin` et `Caissier` (`PosErp.Domain/Identity/RoleNames`). Aucun compte ni rôle n'est créé au démarrage : pas de seed ni de compte de démo.
-- **Comptes** : gérés par un administrateur via `/api/users` (`POST`, `GET`, `GET /{id}`, `PATCH /{id}/status`). Le rôle est créé à la volée s'il manque. Un compte n'est jamais supprimé, car les ventes référencent le caissier : il est désactivé (`is_active = false`) et le login le refuse. Un admin ne peut ni désactiver son propre compte ni le dernier admin actif.
+- **Comptes** : gérés par un administrateur via `/api/users` (`POST`, `GET`, `GET /{id}`, `PATCH /{id}/status`). Le rôle est créé à la volée s'il manque et vaut `Caissier` par défaut à la création (`Admin` doit être demandé explicitement). Un compte n'est jamais supprimé, car les ventes référencent le caissier : il est désactivé (`is_active = false`) et le login le refuse. Un admin ne peut ni désactiver son propre compte ni le dernier admin actif.
 - **Jeton** : `POST /api/auth/login` vérifie le mot de passe (`UserManager.CheckPasswordAsync`) et renvoie un JWT HS256 signé avec `Jwt__Key` (60 minutes par défaut, émetteur et audience dans `appsettings.json`). Les rôles partent en claims `ClaimTypes.Role`.
 - **Clés** : contrairement aux entités du domaine, l'`id` d'un utilisateur ou d'un rôle est généré par EF à l'insertion.
