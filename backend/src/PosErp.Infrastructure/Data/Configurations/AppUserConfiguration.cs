@@ -25,5 +25,13 @@ public sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(u => u.LockoutEnd).HasColumnName("lockout_end");
         builder.Property(u => u.LockoutEnabled).HasColumnName("lockout_enabled");
         builder.Property(u => u.AccessFailedCount).HasColumnName("access_failed_count");
+        builder.Property(u => u.FullName)
+            .HasColumnName("full_name")
+            .IsRequired()
+            .HasMaxLength(200)
+            .HasDefaultValue(string.Empty);
+        builder.Property(u => u.IsActive)
+            .HasColumnName("is_active")
+            .HasDefaultValue(true);
     }
 }
