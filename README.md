@@ -57,7 +57,35 @@ La chaîne de connexion de dev est dans `backend/src/PosErp.Api/appsettings.Deve
 
 L'authentification passe par `POST /api/auth/login` (email et mot de passe) et renvoie un JWT à envoyer en `Authorization: Bearer`. Les rôles `Admin` et `Caissier` sont portés par le jeton.
 
-Aucun compte n'est créé automatiquement (pas de seed ni de compte de démo). Un administrateur gère les comptes via `/api/users` : création (`POST`), liste et détail (`GET`), activation/désactivation (`PATCH /{id}/status`). Le rôle par défaut à la création est `Caissier` (`Admin` doit être demandé explicitement). Un compte désactivé ne peut plus se connecter. Le premier compte `Admin` doit être provisionné hors API.
+Aucun compte n'est créé automatiquement (pas de seed ni de compte de démo). Un administrateur gère les comptes via `/api/users` : création (`POST`), liste et détail (`GET`), activation/désactivation (`PATCH /{id}/status`). Le rôle par défaut à la création est `Caissier` (`Admin` doit être demandé explicitement). Un compte désactivé ne peut plus se connecter. Le premier compte `Admin` se provisionne manuellement en base (voir ci-dessous).
+
+### Premier compte Admin
+
+Sur une base sans administrateur, le rôle `Admin` s'attribue à la main dans PostgreSQL, à partir d'un compte déjà présent dans `users` (le changement de rôle ne crée pas le compte ; son mot de passe doit être haché par Identity). Remplace l'email dans le filtre :
+
+```sql
+-- Crée le rôle Admin s'il manque
+INSERT INTO roles (id, name, normalized_name, concurrency_stamp)
+SELECT gen_random_uuid(), 'Admin', 'ADMIN', gen_random_uuid()::text
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE normalized_name = 'ADMIN');
+
+-- Attribue le rôle Admin au compte
+INSERT INTO user_roles (user_id, role_id)
+SELECT u.id, r.id
+FROM users u
+JOIN roles r ON r.normalized_name = 'ADMIN'
+WHERE u.normalized_email = UPPER('admin@exemple.fr')
+ON CONFLICT DO NOTHING;
+
+-- Vérifie le compte et son rôle
+SELECT u.email, u.full_name, u.is_active, r.name
+FROM users u
+JOIN user_roles ur ON ur.user_id = u.id
+JOIN roles r ON r.id = ur.role_id
+WHERE u.normalized_email = UPPER('admin@exemple.fr');
+```
+
+Le rôle étant porté par le jeton, reconnecte-toi ensuite pour obtenir un JWT avec `Admin`.
 
 En développement, l'API autorise le frontend Vite (`http://localhost:5173`) via la section `Cors:AllowedOrigins` de `appsettings.json`, surchargeable avec `Cors__AllowedOrigins__0`.
 
