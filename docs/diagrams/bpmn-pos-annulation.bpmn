@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_POS_Annulation" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Annulation">
+    <bpmn:participant id="Participant_POS_Annulation" name="Gestion de point de vente" processRef="Process_Annulation" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Annulation" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Annulation">
+      <bpmn:lane id="Lane_Cashier_Annulation" name="Caissier / Administrateur">
+        <bpmn:flowNodeRef>Start_Cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Refuse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Refused</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System_Annulation" name="Système de caisse">
+        <bpmn:flowNodeRef>T_Check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Allowed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Cancelled</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Cancel" name="Demande d’annulation">
+      <bpmn:outgoing>Flow_Start_Request</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_Request" name="Rechercher la vente payée et saisir le motif">
+      <bpmn:incoming>Flow_Start_Request</bpmn:incoming>
+      <bpmn:outgoing>Flow_Request_Check</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Refuse" name="Informer l’utilisateur du refus">
+      <bpmn:incoming>Flow_Allowed_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Refuse_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Refused" name="Annulation refusée">
+      <bpmn:incoming>Flow_Refuse_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_Check" name="Vérifier le rôle autorisé et l’état de la vente">
+      <bpmn:incoming>Flow_Request_Check</bpmn:incoming>
+      <bpmn:outgoing>Flow_Check_Gateway</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Allowed" name="Annulation autorisée ?">
+      <bpmn:incoming>Flow_Check_Gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_Allowed_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Allowed_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:transaction id="T_Cancel" name="Annuler, rembourser et réintégrer le stock (transaction)">
+      <bpmn:incoming>Flow_Allowed_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cancel_End</bpmn:outgoing>
+    </bpmn:transaction>
+    <bpmn:endEvent id="End_Cancelled" name="Vente annulée et stock réintégré">
+      <bpmn:incoming>Flow_Cancel_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:textAnnotation id="Annotation_Trace">
+      <bpmn:text>Trace : motif, auteur et mouvement de stock Cancellation</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Trace" sourceRef="T_Cancel" targetRef="Annotation_Trace" />
+    <bpmn:sequenceFlow id="Flow_Start_Request" sourceRef="Start_Cancel" targetRef="T_Request" />
+    <bpmn:sequenceFlow id="Flow_Request_Check" sourceRef="T_Request" targetRef="T_Check" />
+    <bpmn:sequenceFlow id="Flow_Check_Gateway" sourceRef="T_Check" targetRef="G_Allowed" />
+    <bpmn:sequenceFlow id="Flow_Allowed_Yes" name="Oui" sourceRef="G_Allowed" targetRef="T_Cancel" />
+    <bpmn:sequenceFlow id="Flow_Allowed_No" name="Non" sourceRef="G_Allowed" targetRef="T_Refuse" />
+    <bpmn:sequenceFlow id="Flow_Refuse_End" sourceRef="T_Refuse" targetRef="End_Refused" />
+    <bpmn:sequenceFlow id="Flow_Cancel_End" sourceRef="T_Cancel" targetRef="End_Cancelled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Annulation">
+    <bpmndi:BPMNPlane id="BPMNPlane_Annulation" bpmnElement="Collaboration_Annulation">
+      <bpmndi:BPMNShape id="Participant_POS_Annulation_di" bpmnElement="Participant_POS_Annulation" isHorizontal="true">
+        <dc:Bounds x="80" y="80" width="1400" height="600" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Cashier_Annulation_di" bpmnElement="Lane_Cashier_Annulation" isHorizontal="true">
+        <dc:Bounds x="110" y="80" width="1370" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_Annulation_di" bpmnElement="Lane_System_Annulation" isHorizontal="true">
+        <dc:Bounds x="110" y="380" width="1370" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Cancel_di" bpmnElement="Start_Cancel">
+        <dc:Bounds x="182" y="172" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Request_di" bpmnElement="T_Request">
+        <dc:Bounds x="280" y="155" width="200" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Check_di" bpmnElement="T_Check">
+        <dc:Bounds x="430" y="485" width="260" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Allowed_di" bpmnElement="G_Allowed">
+        <dc:Bounds x="745" y="495" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Refuse_di" bpmnElement="T_Refuse">
+        <dc:Bounds x="800" y="275" width="180" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Refused_di" bpmnElement="End_Refused">
+        <dc:Bounds x="1092" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Cancel_di" bpmnElement="T_Cancel">
+        <dc:Bounds x="870" y="472" width="340" height="96" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Cancelled_di" bpmnElement="End_Cancelled">
+        <dc:Bounds x="1302" y="502" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Annotation_Trace_di" bpmnElement="Annotation_Trace">
+        <dc:Bounds x="880" y="592" width="320" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Request_di" bpmnElement="Flow_Start_Request">
+        <di:waypoint x="218" y="190" />
+        <di:waypoint x="280" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Request_Check_di" bpmnElement="Flow_Request_Check">
+        <di:waypoint x="380" y="225" />
+        <di:waypoint x="380" y="520" />
+        <di:waypoint x="430" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Check_Gateway_di" bpmnElement="Flow_Check_Gateway">
+        <di:waypoint x="690" y="520" />
+        <di:waypoint x="745" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Allowed_Yes_di" bpmnElement="Flow_Allowed_Yes">
+        <di:waypoint x="795" y="520" />
+        <di:waypoint x="870" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Allowed_No_di" bpmnElement="Flow_Allowed_No">
+        <di:waypoint x="770" y="495" />
+        <di:waypoint x="770" y="310" />
+        <di:waypoint x="800" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Refuse_End_di" bpmnElement="Flow_Refuse_End">
+        <di:waypoint x="980" y="310" />
+        <di:waypoint x="1092" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cancel_End_di" bpmnElement="Flow_Cancel_End">
+        <di:waypoint x="1210" y="520" />
+        <di:waypoint x="1302" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Trace_di" bpmnElement="Association_Trace">
+        <di:waypoint x="1040" y="568" />
+        <di:waypoint x="1040" y="592" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
