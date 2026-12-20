@@ -39,6 +39,9 @@ Dès les premières semaines, chacun doit avoir quelque chose à montrer. On év
 - [ ] API stock : réappro, seuil d'alerte, mouvements
 - [ ] API rapports : ventes du jour, top produits
 - [ ] Autorisation par rôle sur les endpoints
+- [ ] Provisionnement du premier compte Admin : commande `create-admin` (#36)
+- [ ] Vérifier que le compte est actif à chaque requête (#37)
+- [ ] Limiter les tentatives de connexion au login (#38)
 - [ ] Relecture des PR backend
 
 ### Adem Jlassi
