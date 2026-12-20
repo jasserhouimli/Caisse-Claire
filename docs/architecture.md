@@ -39,6 +39,8 @@ Sens des dépendances : `Api → Infrastructure → Domain`. Jamais l'inverse. L
 
 ## Le parcours d'une vente
 
+Le parcours est décrit en BPMN dans [`diagrams/bpmn-pos.svg`](diagrams/bpmn-pos.svg) et l'annulation après paiement dans [`diagrams/bpmn-pos-annulation.svg`](diagrams/bpmn-pos-annulation.svg).
+
 1. Le caissier crée un panier (`Sale` en statut `Draft`) et scanne les produits.
 2. À chaque ajout, l'API vérifie le stock disponible, sans le décrémenter.
 3. Le total est calculé dans le domaine : sous-total, TVA par ligne, remises, total.
@@ -46,9 +48,10 @@ Sens des dépendances : `Api → Infrastructure → Domain`. Jamais l'inverse. L
 5. Si le paiement est accepté, tout se fait **dans une seule transaction** :
    - la vente passe en `Paid`,
    - le paiement est enregistré,
-   - le stock est décrémenté et les `StockMovement` sont créés,
-   - le ticket est généré.
+   - le stock est décrémenté et les `StockMovement` sont créés.
 6. Si une étape échoue, rollback complet : pas de vente à moitié enregistrée, pas de stock perdu.
+7. Une fois la transaction validée, le ticket est généré avec un numéro unique et séquentiel, puis remis au client.
+8. Une vente peut être annulée avant paiement (`Cancelled`, aucun mouvement de stock) ou après paiement : rôle autorisé, motif et auteur tracés, remboursement et réintégration du stock avec un mouvement `Cancellation` dans une transaction.
 
 ## Choix et raisons
 

@@ -4,6 +4,8 @@ Ce qu'on veut que l'application sache faire, vu du côté utilisateur. Les crit�
 
 Priorités : **M** = indispensable, **S** = si on a le temps, **C** = plus tard.
 
+Le parcours de caisse (US-01 à US-07) est décrit dans [`diagrams/bpmn-pos.svg`](diagrams/bpmn-pos.svg) ; l'annulation après paiement l'est dans [`diagrams/bpmn-pos-annulation.svg`](diagrams/bpmn-pos-annulation.svg). Les stories de back-office (US-08 à US-10) ne sont pas dans ces diagrammes.
+
 ## US-01 · Scanner ou rechercher un produit (M)
 
 *En tant que caissier, je scanne un code-barres ou je tape un nom pour ajouter un article au panier.*
@@ -28,7 +30,7 @@ Priorités : **M** = indispensable, **S** = si on a le temps, **C** = plus tard.
 
 - Chaque ligne affiche produit, quantité, prix unitaire et remise.
 - Modifier la quantité ou supprimer une ligne met à jour les totaux.
-- Sous-total, TVA, remise globale et total sont affichés séparément.
+- Sous-total, TVA, remises par ligne et total sont affichés séparément.
 - Les calculs sont couverts par des tests unitaires.
 
 ## US-04 · Payer (M)

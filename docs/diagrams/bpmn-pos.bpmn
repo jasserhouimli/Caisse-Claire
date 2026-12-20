@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_POS" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_POS">
+    <bpmn:participant id="Participant_Client" name="Client" processRef="Process_Client" />
+    <bpmn:participant id="Participant_POS" name="Gestion de point de vente" processRef="Process_POS" />
+    <bpmn:messageFlow id="MessageFlow_Present" name="Articles à encaisser" sourceRef="ClientPresent" targetRef="T_Scan" />
+    <bpmn:messageFlow id="MessageFlow_Confirm" name="Panier confirmé" sourceRef="ClientConfirm" targetRef="T_Confirm" />
+    <bpmn:messageFlow id="MessageFlow_Pay" name="Moyen de paiement" sourceRef="ClientPay" targetRef="T_ChoosePayment" />
+    <bpmn:messageFlow id="MessageFlow_Receive" name="Ticket et produits" sourceRef="T_Handover" targetRef="ClientReceive" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Client" isExecutable="false">
+    <bpmn:startEvent id="Start_Client" name="Client en caisse">
+      <bpmn:outgoing>Flow_Client_Start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="ClientPresent" name="Présenter les articles">
+      <bpmn:incoming>Flow_Client_Start</bpmn:incoming>
+      <bpmn:outgoing>Flow_Client_Present_Confirm</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="ClientConfirm" name="Confirmer le panier">
+      <bpmn:incoming>Flow_Client_Present_Confirm</bpmn:incoming>
+      <bpmn:outgoing>Flow_Client_Confirm_Pay</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="ClientPay" name="Choisir le moyen de paiement et payer">
+      <bpmn:incoming>Flow_Client_Confirm_Pay</bpmn:incoming>
+      <bpmn:outgoing>Flow_Client_Pay_Receive</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="ClientReceive" name="Recevoir le ticket et les produits">
+      <bpmn:incoming>Flow_Client_Pay_Receive</bpmn:incoming>
+      <bpmn:outgoing>Flow_Client_Receive_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Client" name="Client servi">
+      <bpmn:incoming>Flow_Client_Receive_End</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmn:process id="Process_POS" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_POS">
+      <bpmn:lane id="Lane_Cashier" name="Caissier / Vendeur">
+        <bpmn:flowNodeRef>Start_Main</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Scan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Unavailable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_More</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_ChoosePayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Retry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Retry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_CancelDraft</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_CancelledBefore</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Handover</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SaleCompleted</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Système de caisse">
+        <bpmn:flowNodeRef>T_CheckStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_CalcTotals</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_ProcessPayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Payment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Transaction</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_GenerateReceipt</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Main" name="Client en caisse">
+      <bpmn:outgoing>Flow_Start_Scan</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_Scan" name="Scanner ou rechercher un produit">
+      <bpmn:incoming>Flow_Start_Scan</bpmn:incoming>
+      <bpmn:incoming>Flow_GMore_Yes_Loop</bpmn:incoming>
+      <bpmn:outgoing>Flow_Scan_CheckStock</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Unavailable" name="Informer le client et retirer l’article">
+      <bpmn:incoming>Flow_GStock_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Unavailable_GMore</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_More" name="Autre article ?">
+      <bpmn:incoming>Flow_GStock_Yes</bpmn:incoming>
+      <bpmn:incoming>Flow_Unavailable_GMore</bpmn:incoming>
+      <bpmn:outgoing>Flow_GMore_Yes_Loop</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GMore_No_Confirm</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Confirm" name="Confirmer le panier">
+      <bpmn:incoming>Flow_GMore_No_Confirm</bpmn:incoming>
+      <bpmn:outgoing>Flow_Confirm_CalcTotals</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_ChoosePayment" name="Choisir le moyen de paiement">
+      <bpmn:incoming>Flow_CalcTotals_ChoosePayment</bpmn:incoming>
+      <bpmn:incoming>Flow_GRetry_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_ChoosePayment_ProcessPayment</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Retry" name="Proposer un autre moyen ou annuler">
+      <bpmn:incoming>Flow_GPayment_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Retry_GRetry</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_Retry" name="Réessayer ?">
+      <bpmn:incoming>Flow_Retry_GRetry</bpmn:incoming>
+      <bpmn:outgoing>Flow_GRetry_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GRetry_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_CancelDraft" name="Annuler la vente en cours">
+      <bpmn:incoming>Flow_GRetry_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_CancelDraft_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_CancelledBefore" name="Vente annulée (stock inchangé)">
+      <bpmn:incoming>Flow_CancelDraft_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_Handover" name="Remettre le ticket et les produits">
+      <bpmn:incoming>Flow_Receipt_Handover</bpmn:incoming>
+      <bpmn:outgoing>Flow_Handover_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_SaleCompleted" name="Vente terminée">
+      <bpmn:incoming>Flow_Handover_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_CheckStock" name="Vérifier le stock disponible">
+      <bpmn:incoming>Flow_Scan_CheckStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckStock_GStock</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Stock" name="Stock suffisant ?">
+      <bpmn:incoming>Flow_CheckStock_GStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_GStock_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GStock_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_CalcTotals" name="Calculer sous-total, TVA et remises">
+      <bpmn:incoming>Flow_Confirm_CalcTotals</bpmn:incoming>
+      <bpmn:outgoing>Flow_CalcTotals_ChoosePayment</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_ProcessPayment" name="Traiter le paiement">
+      <bpmn:incoming>Flow_ChoosePayment_ProcessPayment</bpmn:incoming>
+      <bpmn:outgoing>Flow_ProcessPayment_GPayment</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Payment" name="Paiement accepté ?">
+      <bpmn:incoming>Flow_ProcessPayment_GPayment</bpmn:incoming>
+      <bpmn:outgoing>Flow_GPayment_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GPayment_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:transaction id="T_Transaction" name="Enregistrer le paiement, la vente et le stock (transaction)">
+      <bpmn:incoming>Flow_GPayment_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Transaction_Receipt</bpmn:outgoing>
+    </bpmn:transaction>
+    <bpmn:serviceTask id="T_GenerateReceipt" name="Générer le ticket de caisse">
+      <bpmn:incoming>Flow_Transaction_Receipt</bpmn:incoming>
+      <bpmn:outgoing>Flow_Receipt_Handover</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_Start_Scan" sourceRef="Start_Main" targetRef="T_Scan" />
+    <bpmn:sequenceFlow id="Flow_Scan_CheckStock" sourceRef="T_Scan" targetRef="T_CheckStock" />
+    <bpmn:sequenceFlow id="Flow_CheckStock_GStock" sourceRef="T_CheckStock" targetRef="G_Stock" />
+    <bpmn:sequenceFlow id="Flow_GStock_Yes" name="Oui" sourceRef="G_Stock" targetRef="G_More" />
+    <bpmn:sequenceFlow id="Flow_GStock_No" name="Non" sourceRef="G_Stock" targetRef="T_Unavailable" />
+    <bpmn:sequenceFlow id="Flow_Unavailable_GMore" sourceRef="T_Unavailable" targetRef="G_More" />
+    <bpmn:sequenceFlow id="Flow_GMore_Yes_Loop" name="Oui" sourceRef="G_More" targetRef="T_Scan" />
+    <bpmn:sequenceFlow id="Flow_GMore_No_Confirm" name="Non" sourceRef="G_More" targetRef="T_Confirm" />
+    <bpmn:sequenceFlow id="Flow_Confirm_CalcTotals" sourceRef="T_Confirm" targetRef="T_CalcTotals" />
+    <bpmn:sequenceFlow id="Flow_CalcTotals_ChoosePayment" sourceRef="T_CalcTotals" targetRef="T_ChoosePayment" />
+    <bpmn:sequenceFlow id="Flow_ChoosePayment_ProcessPayment" sourceRef="T_ChoosePayment" targetRef="T_ProcessPayment" />
+    <bpmn:sequenceFlow id="Flow_ProcessPayment_GPayment" sourceRef="T_ProcessPayment" targetRef="G_Payment" />
+    <bpmn:sequenceFlow id="Flow_GPayment_Yes" name="Oui" sourceRef="G_Payment" targetRef="T_Transaction" />
+    <bpmn:sequenceFlow id="Flow_GPayment_No" name="Non" sourceRef="G_Payment" targetRef="T_Retry" />
+    <bpmn:sequenceFlow id="Flow_Retry_GRetry" sourceRef="T_Retry" targetRef="G_Retry" />
+    <bpmn:sequenceFlow id="Flow_GRetry_Yes" name="Oui" sourceRef="G_Retry" targetRef="T_ChoosePayment" />
+    <bpmn:sequenceFlow id="Flow_GRetry_No" name="Non" sourceRef="G_Retry" targetRef="T_CancelDraft" />
+    <bpmn:sequenceFlow id="Flow_CancelDraft_End" sourceRef="T_CancelDraft" targetRef="End_CancelledBefore" />
+    <bpmn:sequenceFlow id="Flow_Transaction_Receipt" sourceRef="T_Transaction" targetRef="T_GenerateReceipt" />
+    <bpmn:sequenceFlow id="Flow_Receipt_Handover" sourceRef="T_GenerateReceipt" targetRef="T_Handover" />
+    <bpmn:sequenceFlow id="Flow_Handover_End" sourceRef="T_Handover" targetRef="End_SaleCompleted" />
+    <bpmn:sequenceFlow id="Flow_Client_Start" sourceRef="Start_Client" targetRef="ClientPresent" />
+    <bpmn:sequenceFlow id="Flow_Client_Present_Confirm" sourceRef="ClientPresent" targetRef="ClientConfirm" />
+    <bpmn:sequenceFlow id="Flow_Client_Confirm_Pay" sourceRef="ClientConfirm" targetRef="ClientPay" />
+    <bpmn:sequenceFlow id="Flow_Client_Pay_Receive" sourceRef="ClientPay" targetRef="ClientReceive" />
+    <bpmn:sequenceFlow id="Flow_Client_Receive_End" sourceRef="ClientReceive" targetRef="End_Client" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_POS">
+    <bpmndi:BPMNPlane id="BPMNPlane_POS" bpmnElement="Collaboration_POS">
+      <bpmndi:BPMNShape id="Participant_Client_di" bpmnElement="Participant_Client" isHorizontal="true">
+        <dc:Bounds x="80" y="80" width="2560" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_POS_di" bpmnElement="Participant_POS" isHorizontal="true">
+        <dc:Bounds x="80" y="270" width="2560" height="660" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Cashier_di" bpmnElement="Lane_Cashier" isHorizontal="true">
+        <dc:Bounds x="110" y="270" width="2530" height="450" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="110" y="720" width="2530" height="210" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Client_di" bpmnElement="Start_Client">
+        <dc:Bounds x="130" y="137" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ClientPresent_di" bpmnElement="ClientPresent">
+        <dc:Bounds x="230" y="120" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ClientConfirm_di" bpmnElement="ClientConfirm">
+        <dc:Bounds x="1045" y="120" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ClientPay_di" bpmnElement="ClientPay">
+        <dc:Bounds x="1385" y="120" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ClientReceive_di" bpmnElement="ClientReceive">
+        <dc:Bounds x="2275" y="120" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Client_di" bpmnElement="End_Client">
+        <dc:Bounds x="2512" y="137" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Main_di" bpmnElement="Start_Main">
+        <dc:Bounds x="130" y="340" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Scan_di" bpmnElement="T_Scan">
+        <dc:Bounds x="210" y="323" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Unavailable_di" bpmnElement="T_Unavailable">
+        <dc:Bounds x="675" y="485" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_More_di" bpmnElement="G_More">
+        <dc:Bounds x="935" y="333" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Confirm_di" bpmnElement="T_Confirm">
+        <dc:Bounds x="1045" y="323" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ChoosePayment_di" bpmnElement="T_ChoosePayment">
+        <dc:Bounds x="1385" y="323" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Retry_di" bpmnElement="T_Retry">
+        <dc:Bounds x="1655" y="485" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Retry_di" bpmnElement="G_Retry">
+        <dc:Bounds x="1875" y="495" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_CancelDraft_di" bpmnElement="T_CancelDraft">
+        <dc:Bounds x="2000" y="485" width="200" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_CancelledBefore_di" bpmnElement="End_CancelledBefore">
+        <dc:Bounds x="2262" y="502" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Handover_di" bpmnElement="T_Handover">
+        <dc:Bounds x="2275" y="323" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SaleCompleted_di" bpmnElement="End_SaleCompleted">
+        <dc:Bounds x="2512" y="340" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_CheckStock_di" bpmnElement="T_CheckStock">
+        <dc:Bounds x="390" y="755" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Stock_di" bpmnElement="G_Stock">
+        <dc:Bounds x="615" y="765" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_CalcTotals_di" bpmnElement="T_CalcTotals">
+        <dc:Bounds x="1160" y="755" width="200" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ProcessPayment_di" bpmnElement="T_ProcessPayment">
+        <dc:Bounds x="1390" y="755" width="170" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Payment_di" bpmnElement="G_Payment">
+        <dc:Bounds x="1595" y="765" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Transaction_di" bpmnElement="T_Transaction">
+        <dc:Bounds x="1695" y="748" width="280" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_GenerateReceipt_di" bpmnElement="T_GenerateReceipt">
+        <dc:Bounds x="2270" y="755" width="180" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Scan_di" bpmnElement="Flow_Start_Scan">
+        <di:waypoint x="166" y="358" />
+        <di:waypoint x="210" y="358" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Scan_CheckStock_di" bpmnElement="Flow_Scan_CheckStock">
+        <di:waypoint x="285" y="393" />
+        <di:waypoint x="285" y="790" />
+        <di:waypoint x="390" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckStock_GStock_di" bpmnElement="Flow_CheckStock_GStock">
+        <di:waypoint x="560" y="790" />
+        <di:waypoint x="615" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GStock_Yes_di" bpmnElement="Flow_GStock_Yes">
+        <di:waypoint x="665" y="790" />
+        <di:waypoint x="1000" y="790" />
+        <di:waypoint x="1000" y="358" />
+        <di:waypoint x="985" y="358" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GStock_No_di" bpmnElement="Flow_GStock_No">
+        <di:waypoint x="640" y="765" />
+        <di:waypoint x="640" y="520" />
+        <di:waypoint x="675" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Unavailable_GMore_di" bpmnElement="Flow_Unavailable_GMore">
+        <di:waypoint x="845" y="520" />
+        <di:waypoint x="960" y="520" />
+        <di:waypoint x="960" y="383" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GMore_Yes_Loop_di" bpmnElement="Flow_GMore_Yes_Loop">
+        <di:waypoint x="935" y="358" />
+        <di:waypoint x="360" y="358" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GMore_No_Confirm_di" bpmnElement="Flow_GMore_No_Confirm">
+        <di:waypoint x="985" y="358" />
+        <di:waypoint x="1045" y="358" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_CalcTotals_di" bpmnElement="Flow_Confirm_CalcTotals">
+        <di:waypoint x="1130" y="393" />
+        <di:waypoint x="1130" y="790" />
+        <di:waypoint x="1160" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CalcTotals_ChoosePayment_di" bpmnElement="Flow_CalcTotals_ChoosePayment">
+        <di:waypoint x="1360" y="790" />
+        <di:waypoint x="1372" y="790" />
+        <di:waypoint x="1372" y="358" />
+        <di:waypoint x="1385" y="358" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ChoosePayment_ProcessPayment_di" bpmnElement="Flow_ChoosePayment_ProcessPayment">
+        <di:waypoint x="1470" y="393" />
+        <di:waypoint x="1470" y="755" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ProcessPayment_GPayment_di" bpmnElement="Flow_ProcessPayment_GPayment">
+        <di:waypoint x="1560" y="790" />
+        <di:waypoint x="1595" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GPayment_Yes_di" bpmnElement="Flow_GPayment_Yes">
+        <di:waypoint x="1645" y="790" />
+        <di:waypoint x="1695" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GPayment_No_di" bpmnElement="Flow_GPayment_No">
+        <di:waypoint x="1620" y="765" />
+        <di:waypoint x="1620" y="520" />
+        <di:waypoint x="1655" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Retry_GRetry_di" bpmnElement="Flow_Retry_GRetry">
+        <di:waypoint x="1825" y="520" />
+        <di:waypoint x="1875" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GRetry_Yes_di" bpmnElement="Flow_GRetry_Yes">
+        <di:waypoint x="1900" y="495" />
+        <di:waypoint x="1900" y="300" />
+        <di:waypoint x="1420" y="300" />
+        <di:waypoint x="1420" y="323" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GRetry_No_di" bpmnElement="Flow_GRetry_No">
+        <di:waypoint x="1925" y="520" />
+        <di:waypoint x="2000" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CancelDraft_End_di" bpmnElement="Flow_CancelDraft_End">
+        <di:waypoint x="2200" y="520" />
+        <di:waypoint x="2262" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Transaction_Receipt_di" bpmnElement="Flow_Transaction_Receipt">
+        <di:waypoint x="1975" y="790" />
+        <di:waypoint x="2270" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Receipt_Handover_di" bpmnElement="Flow_Receipt_Handover">
+        <di:waypoint x="2360" y="755" />
+        <di:waypoint x="2360" y="393" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handover_End_di" bpmnElement="Flow_Handover_End">
+        <di:waypoint x="2445" y="358" />
+        <di:waypoint x="2512" y="358" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Client_Start_di" bpmnElement="Flow_Client_Start">
+        <di:waypoint x="166" y="155" />
+        <di:waypoint x="230" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Client_Present_Confirm_di" bpmnElement="Flow_Client_Present_Confirm">
+        <di:waypoint x="400" y="155" />
+        <di:waypoint x="1045" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Client_Confirm_Pay_di" bpmnElement="Flow_Client_Confirm_Pay">
+        <di:waypoint x="1215" y="155" />
+        <di:waypoint x="1385" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Client_Pay_Receive_di" bpmnElement="Flow_Client_Pay_Receive">
+        <di:waypoint x="1555" y="155" />
+        <di:waypoint x="2275" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Client_Receive_End_di" bpmnElement="Flow_Client_Receive_End">
+        <di:waypoint x="2445" y="155" />
+        <di:waypoint x="2512" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Present_di" bpmnElement="MessageFlow_Present">
+        <di:waypoint x="315" y="190" />
+        <di:waypoint x="285" y="323" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Confirm_di" bpmnElement="MessageFlow_Confirm">
+        <di:waypoint x="1130" y="190" />
+        <di:waypoint x="1130" y="323" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Pay_di" bpmnElement="MessageFlow_Pay">
+        <di:waypoint x="1470" y="190" />
+        <di:waypoint x="1470" y="323" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Receive_di" bpmnElement="MessageFlow_Receive">
+        <di:waypoint x="2360" y="323" />
+        <di:waypoint x="2360" y="190" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
