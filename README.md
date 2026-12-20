@@ -57,6 +57,8 @@ La chaîne de connexion de dev est dans `backend/src/PosErp.Api/appsettings.Deve
 
 L'authentification passe par `POST /api/auth/login` (email et mot de passe) et renvoie un JWT à envoyer en `Authorization: Bearer`. Les rôles `Admin` et `Caissier` sont portés par le jeton.
 
+Aucun compte n'est créé automatiquement (pas de seed ni de compte de démo). Un administrateur gère les comptes via `/api/users` : création (`POST`), liste et détail (`GET`), activation/désactivation (`PATCH /{id}/status`). Un compte désactivé ne peut plus se connecter. Le premier compte `Admin` doit être provisionné hors API.
+
 Les tests d'intégration créent et migrent une base `poserp_test` sur le même serveur Postgres ; `POSERP_TEST_CONNECTION_STRING` permet de viser un autre serveur.
 
 ## Organisation du dépôt

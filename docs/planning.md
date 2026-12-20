@@ -33,7 +33,8 @@ Dès les premières semaines, chacun doit avoir quelque chose à montrer. On év
 - [x] DbContext et première migration EF Core
 - [x] Seed : catégories, produits et stock initial
 - [x] Identity + JWT, rôles Admin / Caissier
-- [ ] Création des comptes utilisateurs (Admin / Caissier)
+- [x] Gestion des comptes utilisateurs (Admin / Caissier) via l'API
+- [ ] Provisionnement du premier compte Admin (hors API)
 - [ ] Clés étrangères vers `users` (`cashier_id`, `user_id`)
 - [ ] API produits : CRUD et recherche par nom / code-barres
 - [ ] API stock : réappro, seuil d'alerte, mouvements
