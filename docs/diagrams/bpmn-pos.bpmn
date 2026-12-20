@@ -130,7 +130,7 @@
       <bpmn:outgoing>Flow_GPayment_Yes</bpmn:outgoing>
       <bpmn:outgoing>Flow_GPayment_No</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:transaction id="T_Transaction" name="Enregistrer la vente et décrémenter le stock (transaction)">
+    <bpmn:transaction id="T_Transaction" name="Enregistrer le paiement, la vente et le stock (transaction)">
       <bpmn:incoming>Flow_GPayment_Yes</bpmn:incoming>
       <bpmn:outgoing>Flow_Transaction_Receipt</bpmn:outgoing>
     </bpmn:transaction>

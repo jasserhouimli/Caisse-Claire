@@ -2,7 +2,7 @@
 
 Application de caisse pour un point de vente, avec le back-office qui va avec : catalogue produits, stock, utilisateurs, historique des ventes et rapports.
 
-Le parcours de vente est décrit en BPMN 2.0 dans [`docs/diagrams/bpmn-pos.svg`](docs/diagrams/bpmn-pos.svg) : pools Client et Gestion de point de vente, lanes Caissier et Système de caisse, scan, contrôle du stock, panier, totaux (TVA, remises), paiement, puis enregistrement de la vente, décrément du stock et ticket. L'annulation d'une vente payée est décrite dans [`docs/diagrams/bpmn-pos-annulation.svg`](docs/diagrams/bpmn-pos-annulation.svg). Les sources éditables (`.bpmn`) sont dans le même dossier.
+Le parcours de vente est décrit en BPMN 2.0 dans [`docs/diagrams/bpmn-pos.svg`](docs/diagrams/bpmn-pos.svg) : pools Client et Gestion de point de vente, lanes Caissier et Système de caisse, scan, contrôle du stock, panier, totaux (TVA, remises), choix et traitement du paiement, puis enregistrement transactionnel du paiement, de la vente et du stock, et ticket. L'annulation d'une vente payée est décrite dans [`docs/diagrams/bpmn-pos-annulation.svg`](docs/diagrams/bpmn-pos-annulation.svg). Les sources éditables (`.bpmn`) sont dans le même dossier.
 
 ## Fonctionnalités
 
