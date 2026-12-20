@@ -46,13 +46,18 @@ public sealed class AuthController : ControllerBase
             return Unauthorized(new { message = "Identifiants invalides." });
         }
 
+        if (!user.IsActive)
+        {
+            return Unauthorized(new { message = "Identifiants invalides." });
+        }
+
         var roles = (await _userManager.GetRolesAsync(user)).ToList();
         var expiresAt = DateTimeOffset.UtcNow.AddMinutes(ExpirationMinutes());
 
         return Ok(new LoginResponse(
             CreateToken(user, roles, expiresAt),
             expiresAt,
-            new UserDto(user.Id, user.Email ?? string.Empty, roles)));
+            new UserDto(user.Id, user.Email ?? string.Empty, user.FullName, roles)));
     }
 
     private string CreateToken(AppUser user, IReadOnlyCollection<string> roles, DateTimeOffset expiresAt)
@@ -85,4 +90,4 @@ public sealed record LoginRequest([Required] string Email, [Required] string Pas
 
 public sealed record LoginResponse(string Token, DateTimeOffset ExpiresAt, UserDto User);
 
-public sealed record UserDto(Guid Id, string Email, IReadOnlyList<string> Roles);
+public sealed record UserDto(Guid Id, string Email, string FullName, IReadOnlyList<string> Roles);

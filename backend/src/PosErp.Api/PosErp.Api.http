@@ -8,3 +8,28 @@ Content-Type: application/json
   "email": "caissier@poserp.test",
   "password": "mot-de-passe-de-test"
 }
+
+### Créer un compte (Admin uniquement)
+POST {{PosErp.Api_HostAddress}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "caissier@poserp.test",
+  "fullName": "Amina Caissière",
+  "password": "Caisse!12345",
+  "role": "Caissier"
+}
+
+### Lister les comptes (Admin uniquement)
+GET {{PosErp.Api_HostAddress}}/api/users
+Authorization: Bearer {{token}}
+
+### Désactiver un compte (Admin uniquement)
+PATCH {{PosErp.Api_HostAddress}}/api/users/{{userId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}

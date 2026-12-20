@@ -2,4 +2,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace PosErp.Infrastructure.Data.Identity;
 
-public sealed class AppUser : IdentityUser<Guid>;
+public sealed class AppUser : IdentityUser<Guid>
+{
+    public string FullName { get; set; } = string.Empty;
+
+    public bool IsActive { get; set; } = true;
+}

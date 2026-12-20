@@ -177,11 +177,12 @@ Le bloc `USER` du diagramme correspond à la table `users` : le mot de passe y e
 
 | Table | Remarques |
 |---|---|
-| `users` | `id` en `uuid`, index unique `UserNameIndex` sur `normalized_user_name` et index `EmailIndex` sur `normalized_email` |
+| `users` | `id` en `uuid`, `full_name` (200 car. max), `is_active` (vrai par défaut), index unique `UserNameIndex` sur `normalized_user_name` et index `EmailIndex` sur `normalized_email` |
 | `roles` | `RoleNameIndex` unique sur `normalized_name` |
 | `user_roles` | clé primaire composite (`user_id`, `role_id`), `CASCADE` des deux côtés |
 | `user_claims`, `role_claims`, `user_logins`, `user_tokens` | tables d'Identity, encore inutilisées |
 
-- **Rôles** : `Admin` et `Caissier` (`PosErp.Domain/Identity/RoleNames`). Aucun compte n'est seedé : les utilisateurs et leurs rôles viendront d'une issue dédiée.
+- **Rôles** : `Admin` et `Caissier` (`PosErp.Domain/Identity/RoleNames`). Aucun compte ni rôle n'est créé au démarrage : pas de seed ni de compte de démo.
+- **Comptes** : gérés par un administrateur via `/api/users` (`POST`, `GET`, `GET /{id}`, `PATCH /{id}/status`). Le rôle est créé à la volée s'il manque et vaut `Caissier` par défaut à la création (`Admin` doit être demandé explicitement). Un compte n'est jamais supprimé, car les ventes référencent le caissier : il est désactivé (`is_active = false`) et le login le refuse. Un admin ne peut ni désactiver son propre compte ni le dernier admin actif.
 - **Jeton** : `POST /api/auth/login` vérifie le mot de passe (`UserManager.CheckPasswordAsync`) et renvoie un JWT HS256 signé avec `Jwt__Key` (60 minutes par défaut, émetteur et audience dans `appsettings.json`). Les rôles partent en claims `ClaimTypes.Role`.
 - **Clés** : contrairement aux entités du domaine, l'`id` d'un utilisateur ou d'un rôle est généré par EF à l'insertion.

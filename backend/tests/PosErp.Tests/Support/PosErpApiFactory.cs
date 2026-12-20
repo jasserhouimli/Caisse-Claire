@@ -27,7 +27,7 @@ public sealed class PosErpApiFactory : WebApplicationFactory<Program>, IAsyncLif
         await db.Database.MigrateAsync();
     }
 
-    public Task DisposeAsync()
+    Task IAsyncLifetime.DisposeAsync()
     {
         Dispose();
         return Task.CompletedTask;
