@@ -89,6 +89,32 @@ public sealed class UserAccountsTests
     }
 
     [Fact]
+    public async Task La_creation_sans_role_cree_un_caissier_par_defaut()
+    {
+        var adminToken = await AdminTokenAsync();
+        var client = TestAccounts.CreateClient(_factory, adminToken);
+        var email = NewEmail("defaut");
+
+        var response = await client.PostAsJsonAsync("/api/users", new
+        {
+            email,
+            fullName = "Caissier par défaut",
+            password = NewPassword,
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<AccountDto>();
+        Assert.Equal([RoleNames.Caissier], body!.Roles);
+
+        var login = await _factory.CreateClient().PostAsJsonAsync(
+            "/api/auth/login",
+            new { email, password = NewPassword });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var loginBody = await login.Content.ReadFromJsonAsync<LoginResponse>();
+        Assert.Contains(RoleNames.Caissier, loginBody!.User.Roles);
+    }
+
+    [Fact]
     public async Task La_creation_avec_un_role_inconnu_est_refusee()
     {
         var adminToken = await AdminTokenAsync();
@@ -153,6 +179,21 @@ public sealed class UserAccountsTests
         Assert.Equal(
             HttpStatusCode.OK,
             (await _factory.CreateClient().PostAsJsonAsync("/api/auth/login", loginBody)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Un_statut_sans_isActive_est_refuse()
+    {
+        var adminToken = await AdminTokenAsync();
+        var adminClient = TestAccounts.CreateClient(_factory, adminToken);
+        var created = await CreateAccountAsync(adminClient, RoleNames.Caissier);
+
+        var response = await adminClient.PatchAsJsonAsync($"/api/users/{created.Id}/status", new { });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var unchanged = await FindUserAsync(created.Email);
+        Assert.NotNull(unchanged);
+        Assert.True(unchanged.IsActive);
     }
 
     [Fact]

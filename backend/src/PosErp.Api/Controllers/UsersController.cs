@@ -52,7 +52,7 @@ public sealed class UsersController : ControllerBase
             return BadRequest(new { message = "Le nom complet est obligatoire." });
         }
 
-        var role = request.Role.Trim();
+        var role = string.IsNullOrWhiteSpace(request.Role) ? RoleNames.Caissier : request.Role.Trim();
         if (!RoleNames.All.Contains(role, StringComparer.Ordinal))
         {
             return BadRequest(new
@@ -105,28 +105,29 @@ public sealed class UsersController : ControllerBase
     [HttpPatch("{id:guid}/status")]
     public async Task<ActionResult<AccountDto>> SetStatus(Guid id, SetStatusRequest request)
     {
+        var isActive = request.IsActive!.Value;
         var user = await _userManager.FindByIdAsync(id.ToString());
         if (user is null)
         {
             return NotFound();
         }
 
-        if (user.IsActive == request.IsActive)
+        if (user.IsActive == isActive)
         {
             return Ok(await ToDtoAsync(user));
         }
 
-        if (!request.IsActive && user.Id == CurrentUserId())
+        if (!isActive && user.Id == CurrentUserId())
         {
             return BadRequest(new { message = "Un administrateur ne peut pas désactiver son propre compte." });
         }
 
-        if (!request.IsActive && await IsLastActiveAdminAsync(user))
+        if (!isActive && await IsLastActiveAdminAsync(user))
         {
             return BadRequest(new { message = "Impossible de désactiver le dernier administrateur actif." });
         }
 
-        user.IsActive = request.IsActive;
+        user.IsActive = isActive;
         var updated = await _userManager.UpdateAsync(user);
         return updated.Succeeded ? Ok(await ToDtoAsync(user)) : IdentityErrors(updated);
     }
@@ -170,9 +171,9 @@ public sealed record CreateUserRequest(
     [Required, EmailAddress] string Email,
     [Required, StringLength(200, MinimumLength = 1)] string FullName,
     [Required] string Password,
-    [Required] string Role);
+    string? Role = null);
 
-public sealed record SetStatusRequest(bool IsActive);
+public sealed record SetStatusRequest([Required] bool? IsActive);
 
 public sealed record AccountDto(
     Guid Id,
