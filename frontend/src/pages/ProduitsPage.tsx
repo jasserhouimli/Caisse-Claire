@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { useEscapeKey } from '../hooks/useEscapeKey'
 import {
   CATEGORIES,
@@ -30,6 +30,14 @@ const TAX_RATES = [
 
 function formatTaxRate(taxRate: number): string {
   return `${(taxRate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
+}
+
+const CATEGORY_TINTS: Record<Category, string> = {
+  Boissons: 'blue',
+  Snacks: 'amber',
+  Épicerie: 'green',
+  Frais: 'rose',
+  Hygiène: 'violet',
 }
 
 export function ProduitsPage() {
@@ -170,26 +178,46 @@ export function ProduitsPage() {
 
       <section className="produits__stats" aria-label="Synthèse du stock">
         <article className="stat-card">
-          <span className="stat-card__label">Produits actifs</span>
+          <div className="stat-card__top">
+            <span className="stat-card__label">Produits actifs</span>
+            <span className="stat-card__icon stat-card__icon--accent" aria-hidden="true">
+              <PackageIcon />
+            </span>
+          </div>
           <strong className="stat-card__value">{stats.activeCount}</strong>
           <span className="stat-card__hint">
             sur {products.length} au catalogue
           </span>
         </article>
         <article className="stat-card">
-          <span className="stat-card__label">Valeur du stock (HT)</span>
+          <div className="stat-card__top">
+            <span className="stat-card__label">Valeur du stock (HT)</span>
+            <span className="stat-card__icon" aria-hidden="true">
+              <EuroIcon />
+            </span>
+          </div>
           <strong className="stat-card__value">
             {formatCents(stats.stockValueCents)}
           </strong>
           <span className="stat-card__hint">prix de vente × quantité</span>
         </article>
         <article className="stat-card stat-card--warning">
-          <span className="stat-card__label">Stock bas</span>
+          <div className="stat-card__top">
+            <span className="stat-card__label">Stock bas</span>
+            <span className="stat-card__icon stat-card__icon--warning" aria-hidden="true">
+              <AlertIcon />
+            </span>
+          </div>
           <strong className="stat-card__value">{stats.lowCount}</strong>
           <span className="stat-card__hint">seuil de réappro atteint</span>
         </article>
         <article className="stat-card stat-card--danger">
-          <span className="stat-card__label">Ruptures</span>
+          <div className="stat-card__top">
+            <span className="stat-card__label">Ruptures</span>
+            <span className="stat-card__icon stat-card__icon--danger" aria-hidden="true">
+              <XCircleIcon />
+            </span>
+          </div>
           <strong className="stat-card__value">{stats.outCount}</strong>
           <span className="stat-card__hint">quantité à zéro</span>
         </article>
@@ -271,6 +299,12 @@ export function ProduitsPage() {
             <span className="produits__toggle-dot" aria-hidden="true" />
             Stock bas uniquement
           </button>
+
+          <span className="produits__count" aria-live="polite">
+            {visibleProducts.length === products.length
+              ? `${products.length} produits`
+              : `${visibleProducts.length} sur ${products.length}`}
+          </span>
         </div>
 
         <div
@@ -362,7 +396,7 @@ export function ProduitsPage() {
                       <td>
                         <div className="produits__product">
                           <span
-                            className="produits__avatar"
+                            className={`produits__avatar produits__avatar--${CATEGORY_TINTS[product.category]}`}
                             aria-hidden="true"
                           >
                             {product.name.slice(0, 1).toUpperCase()}
@@ -467,6 +501,59 @@ export function ProduitsPage() {
         />
       )}
     </div>
+  )
+}
+
+function PackageIcon() {
+  return (
+    <IconBase>
+      <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+      <path d="M4 7.5 12 12l8-4.5M12 12v9" />
+    </IconBase>
+  )
+}
+
+function EuroIcon() {
+  return (
+    <IconBase>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M15 8.5a4 4 0 1 0 0 7M8 11h5M8 13.5h5" />
+    </IconBase>
+  )
+}
+
+function AlertIcon() {
+  return (
+    <IconBase>
+      <path d="M12 4 3.5 19h17L12 4Z" />
+      <path d="M12 10v4M12 16.8v.2" />
+    </IconBase>
+  )
+}
+
+function XCircleIcon() {
+  return (
+    <IconBase>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </IconBase>
+  )
+}
+
+function IconBase({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
   )
 }
 
