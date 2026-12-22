@@ -35,7 +35,10 @@ export function Layout() {
           <span className="app-brand__mark" aria-hidden="true">
             CC
           </span>
-          <span className="app-brand__name">Caisse Claire</span>
+          <span className="app-brand__text">
+            <span className="app-brand__name">Caisse Claire</span>
+            <span className="app-brand__sub">Point de vente</span>
+          </span>
         </div>
 
         <nav className="app-nav" aria-label="Navigation principale">
@@ -70,12 +73,17 @@ export function Layout() {
           {user ? (
             <>
               <div className="app-user__info">
-                <span className="app-user__email">{user.email}</span>
-                {user.roles.length > 0 && (
-                  <span className="app-user__role">
-                    {user.roles.join(', ')}
-                  </span>
-                )}
+                <span className="app-user__avatar" aria-hidden="true">
+                  {user.email.slice(0, 1).toUpperCase()}
+                </span>
+                <div className="app-user__text">
+                  <span className="app-user__email">{user.email}</span>
+                  {user.roles.length > 0 && (
+                    <span className="app-user__role">
+                      {user.roles.join(', ')}
+                    </span>
+                  )}
+                </div>
               </div>
               <button
                 type="button"
