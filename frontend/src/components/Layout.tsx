@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { clearSession, getStoredUser } from '../lib/auth'
+import { ADMIN_ROLE, clearSession, getStoredUser, hasRole } from '../lib/auth'
 import type { AuthUser } from '../lib/auth'
 import './Layout.css'
 
@@ -9,11 +9,13 @@ interface NavItem {
   label: string
   end?: boolean
   enabled: boolean
+  adminOnly?: boolean
 }
 
 const navItems: NavItem[] = [
   { to: '/', label: 'Caisse', end: true, enabled: true },
-  { to: '/produits', label: 'Produits', enabled: true },
+  { to: '/produits', label: 'Produits', enabled: true, adminOnly: true },
+  { to: '/comptes', label: 'Comptes', enabled: true, adminOnly: true },
   { to: '/ventes', label: 'Ventes', enabled: false },
   { to: '/rapports', label: 'Rapports', enabled: false },
 ]
@@ -21,6 +23,10 @@ const navItems: NavItem[] = [
 export function Layout() {
   const navigate = useNavigate()
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser())
+  const isAdmin = hasRole(user, ADMIN_ROLE)
+  const visibleNavItems = navItems.filter(
+    (item) => !item.adminOnly || isAdmin,
+  )
 
   function handleLogout() {
     clearSession()
@@ -39,7 +45,7 @@ export function Layout() {
         </div>
 
         <nav className="app-nav" aria-label="Navigation principale">
-          {navItems.map((item) =>
+          {visibleNavItems.map((item) =>
             item.enabled ? (
               <NavLink
                 key={item.to}
