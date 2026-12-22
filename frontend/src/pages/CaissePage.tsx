@@ -38,7 +38,9 @@ function stockLabel(product: Product): string {
 export function CaissePage() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<'all' | Category>('all')
+  const [activeIndex, setActiveIndex] = useState(-1)
   const searchRef = useRef<HTMLInputElement>(null)
+  const cartRef = useRef<HTMLElement>(null)
 
   const {
     lines,
@@ -79,10 +81,38 @@ export function CaissePage() {
     searchRef.current?.focus()
   }, [])
 
+  useEffect(() => {
+    if (activeIndex < 0) {
+      return
+    }
+    const product = results[activeIndex]
+    if (product) {
+      document
+        .getElementById(`scan-result-${product.id}`)
+        ?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [activeIndex, results])
+
   function addAndReset(product: Product) {
     addProduct(product)
     setQuery('')
+    setActiveIndex(-1)
     searchRef.current?.focus()
+  }
+
+  function moveActive(step: 1 | -1) {
+    if (results.length === 0) {
+      return
+    }
+
+    let next = activeIndex === -1 ? (step === 1 ? -1 : 0) : activeIndex
+    for (let i = 0; i < results.length; i++) {
+      next = (next + step + results.length) % results.length
+      if (results[next].stockQuantity > 0) {
+        setActiveIndex(next)
+        return
+      }
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -92,12 +122,17 @@ export function CaissePage() {
       return
     }
 
+    const highlighted = activeIndex >= 0 ? results[activeIndex] : undefined
     const exact = results.find(
       (product) =>
         product.barcode === needle ||
         product.sku.toLowerCase() === needle.toLowerCase(),
     )
-    const target = exact ?? results[0]
+    const target =
+      highlighted ??
+      exact ??
+      results.find((product) => product.stockQuantity > 0) ??
+      results[0]
 
     if (target) {
       addAndReset(target)
@@ -105,6 +140,14 @@ export function CaissePage() {
   }
 
   const searching = query.trim() !== ''
+
+  function scrollToCart() {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)')
+      .matches
+      ? 'auto'
+      : 'smooth'
+    cartRef.current?.scrollIntoView({ behavior, block: 'start' })
+  }
 
   return (
     <div className="caisse">
@@ -157,7 +200,32 @@ export function CaissePage() {
                 autoComplete="off"
                 placeholder="Code-barres, SKU ou nom…"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                role="combobox"
+                aria-expanded={searching}
+                aria-controls={searching ? 'scan-results' : undefined}
+                aria-autocomplete="list"
+                aria-activedescendant={
+                  searching && activeIndex >= 0 && results[activeIndex]
+                    ? `scan-result-${results[activeIndex].id}`
+                    : undefined
+                }
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setActiveIndex(-1)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown') {
+                    event.preventDefault()
+                    moveActive(1)
+                  } else if (event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    moveActive(-1)
+                  } else if (event.key === 'Escape' && searching) {
+                    event.preventDefault()
+                    setQuery('')
+                    setActiveIndex(-1)
+                  }
+                }}
               />
               {searching ? (
                 <button
@@ -165,6 +233,7 @@ export function CaissePage() {
                   className="caisse__scan-clear"
                   onClick={() => {
                     setQuery('')
+                    setActiveIndex(-1)
                     searchRef.current?.focus()
                   }}
                   aria-label="Effacer la recherche"
@@ -194,20 +263,33 @@ export function CaissePage() {
           </div>
 
           {searching ? (
-            <ul className="caisse__results">
+            <ul
+              id="scan-results"
+              className="caisse__results"
+              role="listbox"
+              aria-label="Résultats de recherche"
+            >
               {results.length === 0 && (
                 <li className="caisse__empty-result">
                   Aucun produit ne correspond à « {query.trim()} ».
                 </li>
               )}
-              {results.map((product) => {
+              {results.map((product, index) => {
                 const outOfStock = product.stockQuantity <= 0
                 const tone = stockTone(product)
+                const active = index === activeIndex
                 return (
-                  <li key={product.id}>
+                  <li key={product.id} role="presentation">
                     <button
                       type="button"
-                      className="caisse__result-btn"
+                      id={`scan-result-${product.id}`}
+                      role="option"
+                      aria-selected={active}
+                      className={
+                        active
+                          ? 'caisse__result-btn caisse__result-btn--active'
+                          : 'caisse__result-btn'
+                      }
                       onClick={() => addAndReset(product)}
                       disabled={outOfStock}
                     >
@@ -308,7 +390,11 @@ export function CaissePage() {
           )}
         </section>
 
-        <section className="caisse__panel caisse__cart" aria-label="Panier">
+        <section
+          ref={cartRef}
+          className="caisse__panel caisse__cart"
+          aria-label="Panier"
+        >
           <div className="caisse__cart-head">
             <h2 className="caisse__section-title">Panier</h2>
             <span className="caisse__count">
@@ -469,6 +555,20 @@ export function CaissePage() {
           )}
         </section>
       </div>
+
+      {lines.length > 0 && (
+        <button
+          type="button"
+          className="caisse__cart-jump"
+          onClick={scrollToCart}
+        >
+          <span>
+            {itemCount} article{itemCount > 1 ? 's' : ''} ·{' '}
+            {formatCents(totals.totalCents)} TTC
+          </span>
+          <span className="caisse__cart-jump-cta">Voir le panier ↓</span>
+        </button>
+      )}
     </div>
   )
 }
