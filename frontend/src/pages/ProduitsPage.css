@@ -461,31 +461,29 @@
   color: #7e22ce;
 }
 
-@media (prefers-color-scheme: dark) {
-  .produits__avatar--blue {
-    background: rgba(59, 130, 246, 0.18);
-    color: #93c5fd;
-  }
+:root[data-theme='dark'] .produits__avatar--blue {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
 
-  .produits__avatar--amber {
-    background: rgba(245, 158, 11, 0.18);
-    color: #fcd34d;
-  }
+:root[data-theme='dark'] .produits__avatar--amber {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
 
-  .produits__avatar--green {
-    background: rgba(34, 197, 94, 0.18);
-    color: #86efac;
-  }
+:root[data-theme='dark'] .produits__avatar--green {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
 
-  .produits__avatar--rose {
-    background: rgba(244, 63, 94, 0.18);
-    color: #fda4af;
-  }
+:root[data-theme='dark'] .produits__avatar--rose {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+}
 
-  .produits__avatar--violet {
-    background: rgba(168, 85, 247, 0.18);
-    color: #d8b4fe;
-  }
+:root[data-theme='dark'] .produits__avatar--violet {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
 }
 
 .produits__name {
