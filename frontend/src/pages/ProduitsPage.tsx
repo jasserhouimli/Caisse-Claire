@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useEscapeKey } from '../hooks/useEscapeKey'
 import {
   CATEGORIES,
   isLowStock,
@@ -142,7 +143,6 @@ export function ProduitsPage() {
           <h1 className="page__title">Produits et stock</h1>
           <p className="page__subtitle">
             Suivez les quantités, les seuils d'alerte et le réapprovisionnement.
-            Écran admin — les rôles arrivent avec l'issue #2.
           </p>
         </div>
         <button
@@ -493,16 +493,7 @@ function ProductForm({ product, products, onSubmit, onCancel }: ProductFormProps
   const [isActive, setIsActive] = useState(product?.isActive ?? true)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onCancel()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onCancel])
+  useEscapeKey(onCancel)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -756,16 +747,7 @@ function RestockDialog({ product, onSubmit, onCancel }: RestockDialogProps) {
   const [quantity, setQuantity] = useState('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onCancel()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onCancel])
+  useEscapeKey(onCancel)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

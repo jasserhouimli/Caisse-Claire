@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ApiError } from '../lib/api'
-import { login } from '../lib/auth'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { ApiError, getToken } from '../lib/api'
+import { getStoredUser, login } from '../lib/auth'
 import './LoginPage.css'
 
 export function LoginPage() {
+  if (getToken() && getStoredUser()) {
+    return <Navigate to="/" replace />
+  }
+
+  return <LoginForm />
+}
+
+function LoginForm() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -55,6 +63,8 @@ export function LoginPage() {
               type="email"
               name="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               autoFocus
               required
               value={email}
