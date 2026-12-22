@@ -51,6 +51,7 @@ Dès les premières semaines, chacun doit avoir quelque chose à montrer. On év
 - [ ] Écran de connexion
 - [ ] Écran caisse : scan/recherche, panier, totaux
 - [ ] Écran produits et stock (admin)
+- [x] Finitions caisse, produits et connexion (#46)
 - [ ] Écran historique des ventes
 - [ ] Écran rapport du jour
 - [ ] Affichage et impression du ticket
