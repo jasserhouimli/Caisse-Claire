@@ -74,9 +74,6 @@ function extractErrorMessage(status: number, payload: unknown): string {
   }
   if (payload && typeof payload === 'object') {
     const record = payload as Record<string, unknown>
-    if (typeof record.title === 'string') {
-      return record.title
-    }
     if (typeof record.message === 'string') {
       return record.message
     }
@@ -89,6 +86,9 @@ function extractErrorMessage(status: number, payload: unknown): string {
       if (typeof first === 'string') {
         return first
       }
+    }
+    if (typeof record.title === 'string') {
+      return record.title
     }
   }
   return `Requête échouée (HTTP ${status})`

@@ -2,10 +2,16 @@ import { api, setToken } from './api'
 
 const USER_STORAGE_KEY = 'poserp.user'
 
+export const ADMIN_ROLE = 'Admin'
+
 export interface AuthUser {
   id: string
   email: string
   roles: string[]
+}
+
+export function hasRole(user: AuthUser | null, role: string): boolean {
+  return user?.roles.includes(role) ?? false
 }
 
 interface LoginResponse {

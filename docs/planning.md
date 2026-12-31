@@ -46,11 +46,12 @@ Dès les premières semaines, chacun doit avoir quelque chose à montrer. On év
 
 ### Adem Jlassi
 
-- [ ] Routage (React Router) et layout général
-- [ ] Client API et gestion des erreurs réseau
-- [ ] Écran de connexion
-- [ ] Écran caisse : scan/recherche, panier, totaux
-- [ ] Écran produits et stock (admin)
+- [x] Routage (React Router) et layout général
+- [x] Client API et gestion des erreurs réseau
+- [x] Écran de connexion
+- [x] Écran caisse : scan/recherche, panier, totaux
+- [x] Écran produits et stock (admin)
+- [x] Écran de gestion des comptes et garde des routes par rôle (#43)
 - [ ] Écran historique des ventes
 - [ ] Écran rapport du jour
 - [ ] Affichage et impression du ticket
